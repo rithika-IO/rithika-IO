@@ -372,7 +372,9 @@ def fetch_events(now: dt.datetime, limit: int = 5) -> list[dict]:
         print("Recent activity unavailable:", exc, file=sys.stderr)
         return []
     rows: list[dict] = []
-    for event in raw if isinstance(raw, list) else []:
+    # GitHub does not always return events in time order, so sort them here.
+    events = sorted(raw, key=lambda e: e.get("created_at", ""), reverse=True) if isinstance(raw, list) else []
+    for event in events:
         described = describe_event(event)
         if not described:
             continue
