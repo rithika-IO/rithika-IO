@@ -89,13 +89,11 @@ def stars():
     return "".join(out)
 
 
-def header(name, tagline, login, date):
+def header(name, tagline):
     """Name block at the top: plain text, with the same name in the alien alphabet above it."""
     n = name.upper()
     return (
-        t(40, 48, f"SUBJECT  {login}", 12, DIM)
-        + t(W - 40, 48, f"BEHELD  {date}", 12, DIM, anchor="end")
-        + alien(W / 2 - alien_w(n) / 2, 66, n)
+        alien(W / 2 - alien_w(n) / 2, 66, n)
         + t(W / 2 + 3, 138, n, 42, WHITE, DISP, "middle", 6)
         + t(W / 2 + 3, 174, tagline.upper(), 14, GOLD, DISP, "middle", 6)
     )

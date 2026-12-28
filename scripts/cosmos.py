@@ -9,7 +9,7 @@ likely to change is in profile_content.json, in the "cosmos" block.
 Sections, top to bottom:
     scan        ten civilization types, changing every six seconds, and the two powers
                 that hold them (cosmos_powers.py)
-    vitals      contributions this year, streak, grade
+    vitals      contributions this year, current streak, longest streak
     origin      star map: four interests, and the name in binary
     spectrum    languages as bands of starlight
     energy      the last 60 days as flares on a star
@@ -75,21 +75,17 @@ def arc(cx, cy, r, a, b):
     return f"M{x:.1f},{y:.1f}A{r},{r} 0 {int(b-a > 180)} 1 {p:.1f},{q:.1f}"
 
 
-def vitals(year_total, streaks, grade, percentile):
-    """Three gauges: this year's contributions, the current streak against the longest one, and the grade."""
+def vitals(year_total, streaks):
+    """Three gauges: this year's contributions, the current streak, and the longest streak ever held."""
     goal = 1000 * (year_total // 1000 + 1)
-    now, best = streaks["current"]["length"], streaks["longest"]["length"]
-    top = max(1, round(percentile))
+    current, longest = streaks["current"], streaks["longest"]
+    now, best = current["length"], longest["length"]
+    since = f'burning since {current["start"]:%d %b}' if now else "it waiteth to be kindled"
+    held = f'{longest["start"]:%d %b} unto {longest["end"]:%d %b %Y}' if best else "none is yet recorded"
     gauges = [
         (year_total / goal, f"{year_total:,}", "contributions wrought this year", f"reckoned against {goal:,}", GOLD),
-        (
-            now / max(best, 1),
-            now,
-            "days of toil, yet unbroken" if now else "the fire sleepeth for now",
-            f"the longest hitherto: {plural(best, 'day')}",
-            ICE,
-        ),
-        ((100 - percentile) / 100, grade, "the grade GitHub doth bestow", f"amongst the foremost {top} in 100", "#D3A4FF"),
+        (now / max(best, 1), now, "days of toil, yet unbroken" if now else "the fire sleepeth for now", since, ICE),
+        (1 if best else 0, best, "days, the longest ever held", held, "#D3A4FF"),
     ]
     out = [head("The signs of life", "Thus burneth this civilization, even unto this very hour")]
     for i, (frac, big, l1, l2, col) in enumerate(gauges):
@@ -624,7 +620,7 @@ def build(
 
     parts, y = [], SCAN_H + 40
     for part, height in (
-        vitals(year_total, streaks, grade, percentile),
+        vitals(year_total, streaks),
         origin(name, cosmos["role_line"], cosmos["focus"]),
         spectrum(stats["languages"]),
         energy(year[-60:], today),
@@ -640,7 +636,7 @@ def build(
     behind = backdrop(height)
     summary = (
         f'{name}, {cosmos["tagline"].lower()}. {year_total:,} contributions this year, {stats["commits"]} commits, {stats["prs"]} pull requests, '
-        f'{stats["stars"]} stars, current streak {plural(streaks["current"]["length"], "day")}, grade {grade}. Languages: '
+        f'{stats["stars"]} stars, current streak {plural(streaks["current"]["length"], "day")}, longest streak {plural(streaks["longest"]["length"], "day")}. Languages: '
         + ", ".join(f'{lang["name"]} {lang["percent"]:.0f}%' for lang in stats["languages"][:3])
         + ". Projects: "
         + ", ".join(c["title"] for c in cards)
@@ -651,7 +647,7 @@ def build(
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="{esc(summary)}">\n'
         f'<title>{esc(summary)}</title>\n<defs><style>{fonts()}</style>{scan_defs()}{cosmos_powers.defs()}{"".join(defs)}</defs>\n'
-        f'<rect width="{W}" height="{height}" fill="{BG}"/>{behind}{stars()}\n{opening}\n{header(name, cosmos["tagline"], login, synced[:10])}\n'
+        f'<rect width="{W}" height="{height}" fill="{BG}"/>{behind}{stars()}\n{opening}\n{header(name, cosmos["tagline"])}\n'
         + "\n".join(parts)
         + "\n</svg>\n"
     )
