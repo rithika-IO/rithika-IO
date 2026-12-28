@@ -19,8 +19,8 @@ Sections, top to bottom:
     devourer    the contribution chart as lit windows, eaten by a serpent
     motto       closing line and build time
 
-Each section function returns (svg, height) and draws from y = 0; build() stacks
-them. A section that needs a gradient or clip shape adds it to `defs`.
+Each section function returns (heading, body, height) and draws from y = 0; build()
+stacks them and puts the story around each one (cosmos_lore.py). A section that needs a gradient or clip shape adds it to `defs`.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ import math
 import random
 import re
 
+import cosmos_lore
 import cosmos_powers
 from codex import shorten
 from cosmos_scan import ASSETS, BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, alien_w, esc, fonts, header, scan, scan_defs, stars, t
@@ -38,6 +39,7 @@ from cosmos_scan import ASSETS, BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, al
 SOFT = "#9DBDD2"
 X0, X1 = 40, W - 40
 GAP = 56
+LORE_H = 38  # room for the lore line under each heading
 defs: list[str] = []  # filled by the sections, emptied by build()
 
 
@@ -62,7 +64,7 @@ def gridlines(peak: int) -> list[int]:
 
 
 def head(title, sub):
-    """A section heading: alien line, title, one line of text."""
+    """A section heading: alien line, title, one line that explains the data."""
     return alien(X0, 8, title, 3.4) + t(X0, 58, title.upper(), 26, WHITE, DISP, ls=2) + t(X0, 84, sub, 13, SOFT)
 
 
@@ -87,7 +89,7 @@ def vitals(year_total, streaks):
         (now / max(best, 1), now, "days of toil, yet unbroken" if now else "the fire sleepeth for now", since, ICE),
         (1 if best else 0, best, "days, the longest ever held", held, "#D3A4FF"),
     ]
-    out = [head("The signs of life", "Thus burneth this civilization, even unto this very hour")]
+    heading, out = head("The signs of life", "Thus burneth this civilization, even unto this very hour"), []
     for i, (frac, big, l1, l2, col) in enumerate(gauges):
         x, y, r = 170 + i * 280, 200, 74
         frac = min(max(frac, 0.004), 0.996)
@@ -105,7 +107,7 @@ def vitals(year_total, streaks):
         defs.append(
             f'<radialGradient id="mg{i}"><stop offset="0" stop-color="{col}" stop-opacity=".2"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
         )
-    return "".join(out), 370
+    return heading, "".join(out), 370
 
 
 def origin(full_name, role_line, focus):
@@ -116,7 +118,8 @@ def origin(full_name, role_line, focus):
     longs = {}
     for a, f in zip((205, 335, 155, 25), focus):
         longs[min((k for k in range(N) if k not in longs), key=lambda k: abs(ang[k] - a))] = f
-    out, li = [head("Whence I came", "Mark well whence this signal riseth, and of what stuff it is wrought")], 0
+    heading = head("Whence I came", "Mark well whence this signal riseth, and of what stuff it is wrought")
+    out, li = [], 0
 
     def bits(s, a, r0):
         """ASCII letters as tick marks across a ray: tall is 1, short is 0."""
@@ -164,7 +167,7 @@ def origin(full_name, role_line, focus):
             anchor="middle",
         )
     )
-    return "".join(out), 670
+    return heading, "".join(out), 670
 
 
 STOPS = [
@@ -196,7 +199,7 @@ def spectrum(languages):
         + '</linearGradient><linearGradient id="strip" x2="0" y2="1"><stop offset="0" stop-color="#04050A" stop-opacity=".75"/><stop offset=".25" stop-color="#04050A" stop-opacity="0"/><stop offset=".75" stop-color="#04050A" stop-opacity="0"/><stop offset="1" stop-color="#04050A" stop-opacity=".75"/></linearGradient><linearGradient id="gleam"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="specclip"><rect x="40" y="112" width="820" height="112"/></clipPath>'
     )
     w, y, h, r = X1 - X0, 112, 112, random.Random(12)
-    out = [head("The sundered light", "Cleave a star's light, and thou shalt know its substance. Thus is my code divided.")]
+    heading, out = head("The sundered light", "Cleave a star's light, and thou shalt know its substance. Thus is my code divided."), []
     out.append(
         f'<rect x="{X0}" y="{y}" width="{w}" height="{h}" fill="url(#rain)"/><g stroke="{BG}">'
         + "".join(
@@ -220,7 +223,7 @@ def spectrum(languages):
             + t(lx, y + h + 82, f"{v:.0f}%" if v >= 99.95 else f"{v:.1f}%", 17 if v >= 10 else 15, WHITE, DISP, "middle")
             + t(lx, y + h + 103, n, min(13.5, (col - 6) / len(n) / 0.602), k, anchor="middle")
         )
-    return "".join(out), 350
+    return heading, "".join(out), 350
 
 
 def energy(D60, today):
@@ -231,7 +234,7 @@ def energy(D60, today):
     peak = max(max(D60), 1)
     L = 210
     A = lambda i: -90 - half + 2 * half * (i + 0.5) / 60
-    out = [head("The fires of toil", f"{plural(sum(D60), "contribution")} in threescore days, risen as flames from the brow of a star")]
+    heading, out = head("The fires of toil", f"{plural(sum(D60), "contribution")} in threescore days, risen as flames from the brow of a star"), []
     defs.append(
         f'<radialGradient id="limb" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{R}"><stop offset=".925" stop-color="#FF7A1F" stop-opacity="0"/><stop offset=".975" stop-color="#FF8A2C" stop-opacity=".32"/><stop offset="1" stop-color="#FFD88A" stop-opacity=".95"/></radialGradient><radialGradient id="flare" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{R+L}"><stop offset="{R/(R+L):.4f}" stop-color="#FF9A3C"/><stop offset="{(R+45)/(R+L):.4f}" stop-color="#FFC46B"/><stop offset="1" stop-color="#FFF9EA"/></radialGradient><linearGradient id="limbx"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="limbm" maskUnits="userSpaceOnUse" x="0" y="300" width="900" height="240"><rect y="300" width="900" height="240" fill="url(#limbx)"/></mask>'
     )
@@ -272,12 +275,12 @@ def energy(D60, today):
     for i in (0, 15, 30, 45, 59):
         q = pol(cx, cy, R - 30, A(i))
         out.append(t(q[0], q[1], "This day" if i == 59 else f"{d0+dt.timedelta(days=i):%d %b}", 12.5, WHITE, anchor="middle"))
-    return "".join(out), 500
+    return heading, "".join(out), 500
 
 
 def signals(EVENTS, SIGNALS):
     """Recent public activity, then rotating messages shown in both alphabets."""
-    out = [head("Tidings from afar", "Such tidings as my repositories have lately sent abroad")]
+    heading, out = head("Tidings from afar", "Such tidings as my repositories have lately sent abroad"), []
     if not EVENTS:
         out.append(t(450, 200, "The heavens are silent; no tidings are come of late.", 15, SOFT, anchor="middle"))
     for i, e in enumerate(EVENTS[:5]):
@@ -312,7 +315,7 @@ def signals(EVENTS, SIGNALS):
         out.append(
             f'<g opacity="{int(i==0)}"><animate attributeName="opacity" dur="{n*S}s" repeatCount="indefinite" keyTimes="{";".join(f"{k:.4f}" for k in kt)}" values="{";".join(map(str, vv))}"/>{alien(450-alien_w(word, sc)/2, y+40, word, sc)}{t(450, y+96, s, min(19, 820/len(s)/.602), WHITE, anchor="middle")}</g>'
         )
-    return "".join(out), 480
+    return heading, "".join(out), 480
 
 
 def solids():
@@ -358,7 +361,7 @@ def solids():
 
 def artifacts(relics):
     """The relics, turning slowly. Each frame is a flat drawing of the 3D shape at one angle."""
-    out = [head("Relics of the deep", "Treasures won through long labour, one for each craft")]
+    heading, out = head("Relics of the deep", "Treasures won through long labour, one for each craft"), []
     F = 24
 
     def frame(paths, th, s=64, tilt=0.42):
@@ -386,14 +389,15 @@ def artifacts(relics):
             + t(x, y + 122, n, min(16, 262 / len(n) / 0.78), WHITE, DISP, "middle")
             + t(x, y + 145, tech, 13, col, anchor="middle")
         )
-    return "".join(out), 660
+    return heading, "".join(out), 660
 
 
 def orrery(rings):
     """The tech stack as a turning star chart: five rings of logos, no names. Each logo turns
     back by the same angle as its ring, so it always stays upright."""
     icons = json.loads((ASSETS / "icons.json").read_text(encoding="utf-8"))
-    cx, cy, out = 450, 520, [head("The great orrery", "The arts and instruments that circle this star")]
+    heading = head("The great orrery", "The arts and instruments that circle this star")
+    cx, cy, out = 450, 520, []
     radii = [104 + 72 * k for k in range(len(rings))]
     out.append(
         f'<circle cx="{cx}" cy="{cy}" r="160" fill="url(#corona)"/><circle cx="{cx}" cy="{cy}" r="74" fill="url(#corona2)"><animate attributeName="r" values="70;80;70" dur="5s" repeatCount="indefinite"/></circle><circle cx="{cx}" cy="{cy}" r="34" fill="url(#sun)"/>'
@@ -418,7 +422,7 @@ def orrery(rings):
         out.append(
             f'<g transform="translate({cx},{cy})"><circle r="{r}" fill="none" stroke="#B8925A" stroke-width="1.2" stroke-opacity=".55"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="{360 * way}" dur="{ring["turn"]}s" repeatCount="indefinite"/><path d="{ticks}" stroke="#B8925A" stroke-width="1.4" stroke-opacity=".8"/>{"".join(items)}</g></g>'
         )
-    return "".join(out), 950
+    return heading, "".join(out), 950
 
 
 def glass(v, peak):
@@ -437,7 +441,7 @@ def devourer(YEAR, today):
     along the same path a moment later, so the body bends exactly where the head has been. A window goes
     dark at the moment the head reaches it, and all are lit again while the serpent is out of sight.
     """
-    out = [head("The devourer of days", "Each window is a day of the year, and the serpent cometh for every light.")]
+    heading, out = head("The devourer of days", "Each window is a day of the year, and the serpent cometh for every light."), []
     n, peak, first = len(YEAR), max(max(YEAR), 1), today - dt.timedelta(days=len(YEAR) - 1)
     shift = (first.weekday() + 1) % 7  # weeks start on Sunday, as on GitHub
     weeks = (n + shift - 1) // 7 + 1
@@ -558,34 +562,37 @@ def devourer(YEAR, today):
             )
         )
     # hide the serpent beyond the page edges
-    return f'<g clip-path="url(#pagew)">{"".join(out)}</g>', foot + 14
+    return heading, f'<g clip-path="url(#pagew)">{"".join(out)}</g>', foot + 14
 
 
-def closing(motto, synced):
+def closing(motto, synced, last_line):
     m = re.sub(r"[^A-Za-z ]", "", motto["latin"])
-    return (
-        alien(450 - alien_w(m, 4.4) / 2, 0, m, 4.4, GOLD)
-        + t(450, 66, motto["latin"], 26, WHITE, DISP, "middle")
-        + t(450, 94, motto["english"], 13.5, SOFT, anchor="middle")
-        + t(450, 150, f"Last beheld {synced} · the heavens are searched anew every 12 hours", 12.5, SOFT, anchor="middle")
-    ), 176
+    lines = (
+        t(450, 146, last_line, 16, GOLD, anchor="middle")
+        + alien(450 - alien_w(m, 4.4) / 2, 196, m, 4.4, GOLD)
+        + t(450, 262, motto["latin"], 26, WHITE, DISP, "middle")
+        + t(450, 290, motto["english"], 13.5, SOFT, anchor="middle")
+        + t(450, 346, f"Last beheld {synced} · the heavens are searched anew every 12 hours", 12.5, SOFT, anchor="middle")
+    )
+    return cosmos_lore.front("end") + lines, 372
 
 
-def backdrop(height):
-    """Faint nebulas and stars behind everything below the scan."""
+def backdrop(height, fall_y):
+    """Faint nebulas and stars below the scan: ember red above the fall, green and violet after it."""
     r = random.Random(6)
-    for k, col in enumerate(("#3A4FC0", "#7A3AA8", "#1C7F95")):
+    for k, col in enumerate(("#A8501E", "#8A2A34", "#1C8F7A", "#7A3AA8")):
         defs.append(
             f'<radialGradient id="neb{k}"><stop offset="0" stop-color="{col}" stop-opacity=".17"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
         )
     clouds = "".join(
-        f'<ellipse cx="{90+720*(j % 2)}" cy="{1500+j*720}" rx="520" ry="420" fill="url(#neb{j % 3})"/>' for j in range((height - 1500) // 720 + 1)
+        f'<ellipse cx="{90+720*(j % 2)}" cy="{1500+j*720}" rx="520" ry="420" fill="url(#neb{(0 if 1500 + j * 720 < fall_y else 2) + j % 2})"/>'
+        for j in range((height - 1500) // 720 + 1)
     )
     sky = "".join(
         f'<circle cx="{r.uniform(0, W):.0f}" cy="{r.uniform(SCAN_H, height):.0f}" r="{r.choice((.5, .6, .8, 1.1))}" fill="#fff" opacity="{r.uniform(.12, .5):.2f}"/>'
         for _ in range(520)
     )
-    return clouds + sky
+    return clouds + sky + cosmos_lore.weather(fall_y, height)
 
 
 def build(
@@ -618,22 +625,27 @@ def build(
     cosmos_powers.configure(cosmos["ages"])
     opening = scan(cosmos["types"], numbers, cosmos_powers)
 
-    parts, y = [], SCAN_H + 40
-    for part, height in (
-        vitals(year_total, streaks),
-        origin(name, cosmos["role_line"], cosmos["focus"]),
-        spectrum(stats["languages"]),
-        energy(year[-60:], today),
-        signals(events, cosmos["signals"]),
-        artifacts(cosmos["relics"]),
-        orrery(cosmos["rings"]),
-        devourer(year, today),
-        closing(cosmos["motto"], synced),
-    ):
-        parts.append(f'<g transform="translate(0,{y})">{part}</g>')
-        y += round(height) + GAP
-    height = y - 20
-    behind = backdrop(height)
+    lore, words = cosmos["lore"], {"languages": number_word(len(stats["languages"]))}
+    parts, y, fall_y = [], SCAN_H + 40, 0
+    for key, (heading, body, height) in {
+        "signs": vitals(year_total, streaks),
+        "origin": origin(name, cosmos["role_line"], cosmos["focus"]),
+        "light": spectrum(stats["languages"]),
+        "fires": energy(year[-60:], today),
+        "tidings": signals(events, cosmos["signals"]),
+        "relics": artifacts(cosmos["relics"]),
+        "orrery": orrery(cosmos["rings"]),
+        "devourer": devourer(year, today),
+    }.items():
+        fall_y = y if key == "tidings" else fall_y
+        line = t(X0, 114, lore[key].format(**words), 15, GOLD)
+        story = f'<g transform="translate(0,{LORE_H})">{cosmos_lore.behind(key)}{body}{cosmos_lore.front(key)}</g>'
+        parts.append(f'<g transform="translate(0,{y})">{heading}{cosmos_lore.sigil(key)}{line}{story}</g>')
+        y += round(height) + LORE_H + GAP
+    end, height = closing(cosmos["motto"], synced, lore["end"])
+    parts.append(f'<g transform="translate(0,{y})">{end}</g>')
+    height = y + height + GAP - 20
+    behind = backdrop(height, fall_y)
     summary = (
         f'{name}, {cosmos["tagline"].lower()}. {year_total:,} contributions this year, {stats["commits"]} commits, {stats["prs"]} pull requests, '
         f'{stats["stars"]} stars, current streak {plural(streaks["current"]["length"], "day")}, longest streak {plural(streaks["longest"]["length"], "day")}. Languages: '
