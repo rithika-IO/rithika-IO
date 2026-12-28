@@ -1,6 +1,6 @@
 {
   "theme": "cosmos",
-  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten, each with the stage of software it stands_for and a caption), ages (names of the two powers and the line shown at the takeover), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), elements (the tech stack as a periodic table: [symbol, name] pairs, symbols must be unique) and motto.",
+  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten, each with a whisper shown under the picture), ages (names of the two powers and the line shown at the takeover), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), rings (the tech stack as orbits of logos, inner ring first: turn is seconds per turn, icons are [name, key] pairs, and each key must exist in assets/cosmos/icons.json) and motto.",
   "profile": {
     "full_name": "Rithika Mandiv",
     "name": "RITHIKA MANDIV",
@@ -643,16 +643,16 @@
   "cosmos": {
     "tagline": "Reliable by design",
     "types": [
-      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet", "stands_for": "A single function", "caption": "It doeth one thing, and doeth it well"},
-      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star", "stands_for": "A living service", "caption": "It burneth day and night, and must not fail"},
-      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy", "stands_for": "Many services", "caption": "Each speaketh to the next by contract"},
-      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe", "stands_for": "The database", "caption": "All is remembered, and nothing is lost"},
-      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse", "stands_for": "Many branches", "caption": "A thousand versions live at once"},
-      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time", "stands_for": "The history", "caption": "Every past may be summoned back"},
-      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure", "stands_for": "The architecture", "caption": "Pull one thread, and all the cloth is moved"},
-      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension", "stands_for": "The scale", "caption": "It groweth, yet doth not break"},
-      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law", "stands_for": "The tests", "caption": "What breaketh the law shall not pass"},
-      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega", "stands_for": "Reliable by design", "caption": "Thus is the work complete"}
+      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet", "whisper": "One world, one repository. Guard it well."},
+      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star", "whisper": "Feed the star with coffee, lest the build grow cold."},
+      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy", "whisper": "Ten thousand ships await thy merge."},
+      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe", "whisper": "The logs remember what the engineer forgetteth."},
+      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse", "whisper": "In some universe, the tests passed the first time."},
+      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time", "whisper": "Git hath seen thy past, and forgetteth nothing."},
+      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure", "whisper": "Refactor in faith, but keep thy backups."},
+      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension", "whisper": "The bug dwelleth in a dimension thou hast not logged."},
+      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law", "whisper": "No law standeth higher than a failing test."},
+      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega", "whisper": "At the end of all things, the server yet standeth."}
     ],
     "ages": {
       "first": "The First Age: the Iron Faithful",
@@ -682,157 +682,102 @@
       {"name": "The Bridge of Worlds", "tech": "React · TS · Node.js", "colour": "#D3A4FF"},
       {"name": "The Dark Engine", "tech": "C# · .NET", "colour": "#A9B6FF"}
     ],
-    "elements": [
+    "rings": [
       {
-        "category": "Programming Languages",
-        "colour": "#FFC46B",
-        "items": [
-          ["Jv", "Java"],
-          ["Py", "Python"],
-          ["Js", "JavaScript"],
-          ["Ts", "TypeScript"],
-          ["Cs", "C#"],
-          ["Go", "Go"],
-          ["Cp", "C++"],
-          ["Sq", "SQL"]
+        "turn": 150,
+        "icons": [
+          ["Java", "java"],
+          ["Python", "python"],
+          ["JavaScript", "javascript"],
+          ["TypeScript", "typescript"],
+          ["C#", "csharp"],
+          ["Go", "go"],
+          ["C++", "cplusplus"],
+          ["HTML", "html5"],
+          ["CSS", "css"]
         ]
       },
       {
-        "category": "Frontend",
-        "colour": "#7FD4FF",
-        "items": [
-          ["Ht", "HTML"],
-          ["Cc", "CSS"],
-          ["Re", "React"],
-          ["Nx", "Next.js"],
-          ["Tw", "Tailwind CSS"],
-          ["Vi", "Vite"],
-          ["Tq", "TanStack Query"],
-          ["Rr", "React Router"],
-          ["Gs", "GSAP"],
-          ["Th", "Three.js"],
-          ["Sh", "shadcn/ui"],
-          ["Lf", "Leaflet"],
-          ["Fm", "Framer Motion"],
-          ["Rc", "Recharts"],
-          ["Rx", "Radix UI"],
-          ["Hf", "React Hook Form"],
-          ["Rn", "React Native"],
-          ["Ex", "Expo"],
-          ["Fx", "JavaFX"]
+        "turn": 190,
+        "icons": [
+          ["Pandas", "pandas"],
+          ["NumPy", "numpy"],
+          ["Scikit-learn", "sklearn"],
+          ["Streamlit", "streamlit"],
+          ["Jupyter Notebook", "jupyter"],
+          ["LangChain", "langchain"],
+          ["LangGraph", "langgraph"],
+          ["Pydantic", "pydantic"],
+          ["NVIDIA NIM", "nvidia"],
+          ["Gradio", "gradio"],
+          ["JUnit", "junit"],
+          ["pytest", "pytest"],
+          ["Vitest", "vitest"]
         ]
       },
       {
-        "category": "Backend & Frameworks",
-        "colour": "#8FE8C0",
-        "items": [
-          ["No", "Node.js"],
-          ["Ep", "Express"],
-          ["Ph", "PHP"],
-          ["Nt", ".NET"],
-          ["As", "ASP.NET Core"],
-          ["Sb", "Spring Boot"],
-          ["Ef", "Entity Framework"],
-          ["Hb", "Hibernate"],
-          ["Pr", "Prisma"],
-          ["Bq", "BullMQ"],
-          ["Fa", "FastAPI"],
-          ["So", "Socket.IO"],
-          ["Ws", "WebSockets"],
-          ["Jw", "JWT"],
-          ["Zd", "Zod"],
-          ["Oa", "OpenAPI"],
-          ["Cb", "Cobra"]
+        "turn": 230,
+        "icons": [
+          ["React and React Native", "react"],
+          ["Next.js", "nextjs"],
+          ["Tailwind CSS", "tailwind"],
+          ["Vite", "vite"],
+          ["TanStack Query", "tanstack"],
+          ["React Router", "reactrouter"],
+          ["GSAP", "gsap"],
+          ["Three.js", "threejs"],
+          ["shadcn/ui", "shadcn"],
+          ["Leaflet", "leaflet"],
+          ["Framer Motion", "motion"],
+          ["Radix UI", "radix"],
+          ["React Hook Form", "hookform"],
+          ["Expo", "expo"]
         ]
       },
       {
-        "category": "Databases",
-        "colour": "#A9B6FF",
-        "items": [
-          ["Pg", "PostgreSQL"],
-          ["My", "MySQL"],
-          ["Sl", "SQLite"],
-          ["Rd", "Redis"],
-          ["Gi", "PostGIS"],
-          ["Dz", "Drizzle ORM"],
-          ["Fw", "Flyway"]
+        "turn": 270,
+        "icons": [
+          ["GitHub", "github"],
+          ["Git", "git"],
+          ["GitHub Actions", "actions"],
+          ["Docker", "docker"],
+          ["AWS", "aws"],
+          ["Vercel", "vercel"],
+          ["Railway", "railway"],
+          ["VS Code", "vscode"],
+          ["IntelliJ IDEA", "intellij"],
+          ["Rider", "rider"],
+          ["Figma", "figma"],
+          ["Maven", "maven"],
+          ["CMake", "cmake"],
+          ["ESLint", "eslint"],
+          ["SonarQube Cloud", "sonarqube"],
+          ["Ruff", "ruff"],
+          ["Dependabot", "dependabot"]
         ]
       },
       {
-        "category": "Data & Machine Learning",
-        "colour": "#FF9FB6",
-        "items": [
-          ["Pd", "Pandas"],
-          ["Np", "NumPy"],
-          ["Sk", "Scikit-learn"],
-          ["F1", "FastF1"],
-          ["Sm", "Streamlit"],
-          ["Da", "Data Analysis"],
-          ["Cl", "Classification"],
-          ["Rg", "Regression"],
-          ["Ct", "Clustering"],
-          ["Em", "Ensemble Methods"],
-          ["Nn", "Neural Networks"],
-          ["Ml", "MLOps"],
-          ["Cm", "Cloud ML"]
-        ]
-      },
-      {
-        "category": "LLM Applications",
-        "colour": "#D3A4FF",
-        "items": [
-          ["Pe", "Prompt Engineering"],
-          ["Ra", "RAG Systems"],
-          ["Lc", "LangChain"],
-          ["Lg", "LangGraph"],
-          ["Pn", "Pydantic"],
-          ["Su", "Structured Output"],
-          ["Tc", "Tool Calling"],
-          ["Ai", "AI Agents"],
-          ["Oi", "OpenAI API"],
-          ["Ni", "NVIDIA NIM"],
-          ["Gr", "Gradio"]
-        ]
-      },
-      {
-        "category": "Testing",
-        "colour": "#FFE38A",
-        "items": [
-          ["Ju", "JUnit"],
-          ["Mk", "Mockito"],
-          ["Xu", "xUnit"],
-          ["Te", "Testcontainers"],
-          ["Pt", "pytest"],
-          ["Vt", "Vitest"],
-          ["St", "Supertest"],
-          ["Gt", "GoogleTest"]
-        ]
-      },
-      {
-        "category": "Tools & Infrastructure",
-        "colour": "#A8C4D6",
-        "items": [
-          ["Gh", "GitHub"],
-          ["Gc", "Git"],
-          ["Ga", "GitHub Actions"],
-          ["Dk", "Docker"],
-          ["Aw", "AWS"],
-          ["Vc", "Vercel"],
-          ["Rw", "Railway"],
-          ["Vs", "VS Code"],
-          ["Ij", "IntelliJ IDEA"],
-          ["Ri", "Rider"],
-          ["Fi", "Figma"],
-          ["Mv", "Maven"],
-          ["Ck", "CMake"],
-          ["Es", "ESLint"],
-          ["Sg", "Semgrep"],
-          ["Sc", "SonarQube Cloud"],
-          ["Rf", "Ruff"],
-          ["Gl", "golangci-lint"],
-          ["Gz", "GoReleaser"],
-          ["Db", "Dependabot"],
-          ["Jn", "Jupyter Notebook"]
+        "turn": 310,
+        "icons": [
+          ["Node.js", "nodejs"],
+          ["Express", "express"],
+          ["PHP", "php"],
+          [".NET and ASP.NET Core", "dotnet"],
+          ["Spring Boot", "springboot"],
+          ["Entity Framework Core", "efcore"],
+          ["Hibernate", "hibernate"],
+          ["Prisma", "prisma"],
+          ["FastAPI", "fastapi"],
+          ["Socket.IO", "socketio"],
+          ["JWT", "jwt"],
+          ["Zod", "zod"],
+          ["OpenAPI", "openapi"],
+          ["PostgreSQL", "postgresql"],
+          ["MySQL", "mysql"],
+          ["SQLite", "sqlite"],
+          ["Redis", "redis"],
+          ["Drizzle ORM", "drizzle"],
+          ["Flyway", "flyway"]
         ]
       }
     ],

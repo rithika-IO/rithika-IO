@@ -440,19 +440,18 @@ def scenes(types, powers):
     return "".join(out)
 
 
-def captions(types):
-    """What each type stands for in software, centred under the picture. It changes as the beam passes the middle."""
+def whispers(types):
+    """One line per type from the voice behind the scan. It changes as the beam passes the middle."""
     out = []
     for i, kind in enumerate(types):
-        title, line = kind["stands_for"], kind["caption"]
         a, b, f = i * STEP + WIPE / 2, (i + 1) * STEP + WIPE / 2, 0.25
-        col = GOLD if i < FALLS_AT else MINT
         if i < N - 1:
             times, vals = [0, a, a + f, b - f, b, LOOP], [0, 0, 1, 1, 0, 0]
         else:
             times, vals = [0, WIPE / 2 - f, WIPE / 2, a, a + f, LOOP], [1, 1, 0, 0, 1, 1]
+        line = f'\u201c{kind["whisper"]}\u201d'
         out.append(
-            f'<g opacity="{int(i == 0)}">{anim("opacity", times, vals)}{t(W / 2, 898, title, 17, WHITE, DISP, "middle")}{t(W / 2, 922, line, 14, col, anchor="middle")}</g>'
+            f'<g opacity="{int(i == 0)}">{anim("opacity", times, vals)}{t(W / 2, 912, line, min(17, 800 / len(line) / 0.602), GOLD, anchor="middle")}</g>'
         )
     return "".join(out)
 
@@ -534,4 +533,4 @@ def scan_defs() -> str:
 
 def scan(types: list[dict], numbers: list[tuple[str, object]], powers) -> str:
     """The whole opening picture. `powers` is the cosmos_powers module, which adds the two ages and their frames."""
-    return scenes(types, powers) + beam() + powers.frames() + readouts(numbers) + captions(types) + ladder(types)
+    return scenes(types, powers) + beam() + powers.frames() + readouts(numbers) + whispers(types) + ladder(types)

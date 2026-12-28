@@ -13,11 +13,10 @@ Sections, top to bottom:
     origin      star map: four interests, and the name in binary
     spectrum    languages as bands of starlight
     energy      the last 60 days as flares on a star
-    worlds      every public repo as a planet
     signals     recent activity, then rotating messages
     artifacts   six trophies as turning relics
-    elements    the tech stack as a periodic table
-    orbit       the past year around the sun
+    orrery      the tech stack as five turning rings of logos, no names
+    devourer    the contribution chart as lit windows, eaten by a serpent
     motto       closing line and build time
 
 Each section function returns (svg, height) and draws from y = 0; build() stacks
@@ -27,13 +26,14 @@ them. A section that needs a gradient or clip shape adds it to `defs`.
 from __future__ import annotations
 
 import datetime as dt
+import json
 import math
 import random
 import re
 
 import cosmos_powers
-from codex import shorten, title_lines
-from cosmos_scan import BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, alien_w, esc, fonts, header, scan, scan_defs, stars, t, uri
+from codex import shorten
+from cosmos_scan import ASSETS, BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, alien_w, esc, fonts, header, scan, scan_defs, stars, t
 
 SOFT = "#9DBDD2"
 X0, X1 = 40, W - 40
@@ -279,66 +279,6 @@ def energy(D60, today):
     return "".join(out), 500
 
 
-DEFAULT_WORLD = ("#D5E3EC", "#5F7F93")
-WORLD_COLOURS = {  # lit side, dark side
-    "TypeScript": ("#8CC8FF", "#2C6FC0"),
-    "C++": ("#FFB3C8", "#B0446C"),
-    "Go": ("#9FF3FF", "#1590AE"),
-    "Python": ("#FFE79A", "#C08A22"),
-    "C#": ("#CDB6FF", "#6A45C8"),
-    "Java": ("#FFC792", "#C25F1E"),
-    "JavaScript": ("#FFF3A0", "#B79A12"),
-    "Rust": ("#FFC9A8", "#A8522A"),
-    "PHP": ("#C3CCF2", "#5A66A8"),
-    "Kotlin": ("#E6B8FF", "#8A3FD0"),
-    "HTML": ("#FFB59A", "#C8421C"),
-    "Jupyter Notebook": ("#FFCB94", "#C9600F"),
-}
-
-
-def worlds(cards):
-    """Every public repo as a planet, six to a row, newest push first."""
-    out = [head("The charted worlds", "Behold every public work yet discovered; its hue betrayeth its chief language.")]
-    cols, cw = 6, (X1 - X0) / 6
-    langs = list(dict.fromkeys(c["language"] for c in cards))
-    for k, lang in enumerate(langs):
-        a, b = WORLD_COLOURS.get(lang, DEFAULT_WORLD)
-        defs.append(
-            f'<radialGradient id="pl{k}" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset="1" stop-color="#05070E"/></radialGradient>'
-        )
-    defs.append('<clipPath id="ball"><circle r="35"/></clipPath>')
-    for i, card in enumerate(cards):
-        x, y = X0 + cw * (i % cols) + cw / 2, 158 + i // cols * 196
-        lang = card["language"]
-        a, _ = WORLD_COLOURS.get(lang, DEFAULT_WORLD)
-        r = random.Random(card["title"])
-        tl = r.uniform(-26, 26)  # the name seeds the look, so a world keeps its face
-        bands = "".join(
-            f'<ellipse cx="{r.uniform(-10,10):.0f}" cy="{yy}" rx="46" ry="{r.uniform(2,5):.1f}" fill="{r.choice((a,"#05070E"))}" opacity="{r.uniform(.16,.34):.2f}"/>'
-            for yy in range(-26, 30, 11)
-        )
-        ring = i % 4 == 1
-        rg = lambda s: f'<path d="M-56,0A56,13 0 0 {s} 56,0" fill="none" stroke="{a}" stroke-width="4" stroke-opacity=".55"/>' if ring else ""
-        moon = (
-            ""
-            if ring
-            else f'<circle r="3.4" fill="#E8F2F8"><animateMotion path="M-50,0A50,14 0 0 0 50,0" dur="{7+i%5}s" begin="{-i}s" repeatCount="indefinite"/></circle>'
-        )
-        out.append(
-            f'<g transform="translate({x:.1f},{y}) rotate({tl:.0f})">{rg(1)}<circle r="35" fill="url(#pl{langs.index(lang)})"/><g clip-path="url(#ball)">{bands}</g>{rg(0)}{moon}</g>'
-        )
-        lines = title_lines(card["title"], 20)
-        ty = y + 66
-        for line in lines:
-            out.append(t(x, ty, line, min(13, (cw - 6) / len(line) / 0.602), WHITE, anchor="middle", extra='font-weight="500"'))
-            ty += 15
-        out.append(
-            t(x, ty + 3, card["kind"], min(11.5, (cw - 6) / len(card["kind"]) / 0.602), SOFT, anchor="middle")
-            + t(x, ty + 20, lang, min(11.5, (cw - 6) / len(lang) / 0.602), a, anchor="middle")
-        )
-    return "".join(out), 88 + 196 * max(1, math.ceil(len(cards) / cols))
-
-
 def signals(EVENTS, SIGNALS):
     """Recent public activity, then rotating messages shown in both alphabets."""
     out = [head("Tidings from afar", "Such tidings as my repositories have lately sent abroad")]
@@ -453,96 +393,176 @@ def artifacts(relics):
     return "".join(out), 660
 
 
-COLS, TW, TH, TGAP = 9, 86.6, 80, 5
+def orrery(rings):
+    """The tech stack as a turning star chart: five rings of logos, no names. Each logo turns
+    back by the same angle as its ring, so it always stays upright."""
+    icons = json.loads((ASSETS / "icons.json").read_text(encoding="utf-8"))
+    cx, cy, out = 450, 520, [head("The great orrery", "The arts and instruments that circle this star")]
+    radii = [104 + 72 * k for k in range(len(rings))]
+    out.append(
+        f'<circle cx="{cx}" cy="{cy}" r="160" fill="url(#corona)"/><circle cx="{cx}" cy="{cy}" r="74" fill="url(#corona2)"><animate attributeName="r" values="70;80;70" dur="5s" repeatCount="indefinite"/></circle><circle cx="{cx}" cy="{cy}" r="34" fill="url(#sun)"/>'
+    )
+    for k, (ring, r) in enumerate(zip(rings, radii)):
+        n, size = len(ring["icons"]), 44 if k else 42
+        way = 1 if k % 2 == 0 else -1
+        ticks = "".join(
+            "M{:.1f},{:.1f}L{:.1f},{:.1f}".format(*pol(0, 0, r - 3, a), *pol(0, 0, r + 3, a))
+            for a in [360 / (n * 4) * q for q in range(n * 4)]
+            if round(a / (360 / (n * 4))) % 4 == 2
+        )
+        items = []
+        for q, (name, key) in enumerate(ring["icons"]):
+            x, y = pol(0, 0, r, 360 * (q + 0.5) / n - 90)
+            icon = icons[key]
+            s = size / icon["box"]
+            back = f'<animateTransform attributeName="transform" type="rotate" from="0" to="{-360 * way}" dur="{ring["turn"]}s" repeatCount="indefinite"/>'
+            items.append(
+                f'<g transform="translate({x:.1f},{y:.1f})"><circle r="{size * 0.72:.0f}" fill="{BG}"/><g>{back}<path transform="translate({-size / 2},{-size / 2}) scale({s:.4f})" d="{icon["d"]}" fill="{icon["colour"]}"/></g></g>'
+            )
+        out.append(
+            f'<g transform="translate({cx},{cy})"><circle r="{r}" fill="none" stroke="#B8925A" stroke-width="1.2" stroke-opacity=".55"/><g><animateTransform attributeName="transform" type="rotate" from="0" to="{360 * way}" dur="{ring["turn"]}s" repeatCount="indefinite"/><path d="{ticks}" stroke="#B8925A" stroke-width="1.4" stroke-opacity=".8"/>{"".join(items)}</g></g>'
+        )
+    return "".join(out), 950
 
 
-def name_lines(n):
-    """A tool's name on one line, or split over two at the most even break."""
-    if len(n) <= 13 or " " not in n:
-        return [n]
-    w = n.split(" ")
-    k = min(range(1, len(w)), key=lambda k: max(len(" ".join(w[:k])), len(" ".join(w[k:]))))
-    return [" ".join(w[:k]), " ".join(w[k:])]
+def glass(v, peak):
+    """Window light for a day: ember red for a little work, almost white for the busiest day."""
+    stops = ("#8E3A24", "#D9642A", "#FFB04A", "#FFF1CC")
+    k = min(1, (v / peak) ** 0.5) * (len(stops) - 1)
+    i = min(int(k), len(stops) - 2)
+    return "#" + "".join(f"{round(int(stops[i][q:q+2], 16) * (1 - k + i) + int(stops[i+1][q:q+2], 16) * (k - i)):02x}" for q in (1, 3, 5))
 
 
-def tile(x, y, num, sym, name, col, delay, total):
-    L = name_lines(name)
-    fs = min(10.8, (TW - 6) / max(map(len, L)) / 0.602)
-    glow = f'<rect width="{TW}" height="{TH}" fill="{col}" opacity="0"><animate attributeName="opacity" begin="{delay:.2f}s" dur="{total}s" repeatCount="indefinite" values="0;.3;0;0" keyTimes="0;.012;.07;1"/></rect>'
-    return (
-        f'<g transform="translate({x:.1f},{y:.1f})"><rect width="{TW}" height="{TH}" fill="{BG}"/><rect width="{TW}" height="{TH}" fill="{col}" fill-opacity=".07" stroke="{col}" stroke-opacity=".5"/>{glow}'
-        + t(6, 14, num, 9.5, col, extra='opacity=".75"')
-        + t(TW / 2, 43 if len(L) == 1 else 39, sym, 21, WHITE, DISP, "middle")
-        + "".join(t(TW / 2, (65 if len(L) == 1 else 60) + i * 12, s, f"{fs:.1f}", "#C9DCE8", anchor="middle") for i, s in enumerate(L))
+def devourer(YEAR, today):
+    """The contribution chart as a wall of windows, eaten light by light.
+
+    The year is split over two halves so the windows stay large on a phone. The serpent follows one
+    path through every lit window: left to right above, right to left below. Each part of its body runs
+    along the same path a moment later, so the body bends exactly where the head has been. A window goes
+    dark at the moment the head reaches it, and all are lit again while the serpent is out of sight.
+    """
+    out = [head("The devourer of days", "Each window is a day of the year, and the serpent cometh for every light.")]
+    n, peak, first = len(YEAR), max(max(YEAR), 1), today - dt.timedelta(days=len(YEAR) - 1)
+    shift = (first.weekday() + 1) % 7  # weeks start on Sunday, as on GitHub
+    weeks = (n + shift - 1) // 7 + 1
+    half, cell = math.ceil(weeks / 2), 820 / math.ceil(weeks / 2)
+    tops = (142, 142 + 7 * cell + 62)
+
+    def spot(i):
+        w, d = divmod(i + shift, 7)
+        part = w // half
+        return part, w % half, X0 + (w % half + 0.5) * cell, tops[part] + (d + 0.5) * cell
+
+    # the route: column by column, entering each column from its nearer end
+    route = [(-70.0, tops[0] + 3.5 * cell)]
+    for part in (0, 1):
+        columns = {}
+        for i, v in enumerate(YEAR):
+            p, w, x, y = spot(i)
+            if v and p == part:
+                columns.setdefault(w, []).append((x, y))
+        for w in sorted(columns, reverse=part == 1):
+            spots = sorted(columns[w], key=lambda s: s[1])
+            if abs(spots[-1][1] - route[-1][1]) < abs(spots[0][1] - route[-1][1]):
+                spots.reverse()
+            route += [(spots[0][0], route[-1][1]), *spots]
+        side = X1 + 14 if part == 0 else -430.0  # turn round at the right edge, then leave on the left
+        route.append((side, route[-1][1]))
+        if part == 0:
+            route.append((side, tops[1] + 3.5 * cell))
+    route = [p for k, p in enumerate(route) if k == 0 or math.dist(p, route[k - 1]) > 0.5]
+
+    # round the corners, then measure the way so every window knows when its turn comes
+    way = [route[0]]
+    for a, b, c in zip(route, route[1:], route[2:]):
+        la, lc = math.dist(a, b), math.dist(b, c)
+        r = min(cell * 0.45, la / 2, lc / 2)
+        p, q = (b[0] + (a[0] - b[0]) * r / la, b[1] + (a[1] - b[1]) * r / la), (b[0] + (c[0] - b[0]) * r / lc, b[1] + (c[1] - b[1]) * r / lc)
+        way += [tuple((1 - u) ** 2 * p[z] + 2 * u * (1 - u) * b[z] + u * u * q[z] for z in (0, 1)) for u in (0, 0.25, 0.5, 0.75, 1)]
+    way.append(route[-1])
+    walked = [0.0]
+    for a, b in zip(way, way[1:]):
+        walked.append(walked[-1] + math.dist(a, b))
+    length = walked[-1]
+    travel = max(16.0, length / 190)  # seconds on the move, at an even speed
+    loop, rest = travel + 2.6, travel / (travel + 2.6)
+    defs.append(
+        f'<path id="hunt" d="M{"L".join(f"{x:.1f},{y:.1f}" for x, y in way)}"/><radialGradient id="lamp"><stop offset="0" stop-color="#FFB04A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB04A" stop-opacity="0"/></radialGradient>'
+    )
+
+    s = cell / 30
+    frame = f"M{-10*s:.1f},{12*s:.1f}V{-3*s:.1f}Q{-9*s:.1f},{-9*s:.1f} 0,{-13*s:.1f}Q{9*s:.1f},{-9*s:.1f} {10*s:.1f},{-3*s:.1f}V{12*s:.1f}Z"
+    defs.append(
+        f'<path id="pane" d="{frame}"/><path id="lead" d="M0,{-13*s:.1f}V{12*s:.1f}M{-10*s:.1f},{1*s:.1f}H{10*s:.1f}" stroke="{BG}" stroke-width="1.4" fill="none"/>'
+    )
+    for i, v in enumerate(YEAR):
+        part, w, x, y = spot(i)
+        out.append(f'<use href="#pane" x="{x:.1f}" y="{y:.1f}" fill="#0D1420" stroke="#5B4A34" stroke-width=".9"/>')
+        if v:
+            near = min(range(len(way)), key=lambda k: math.dist(way[k], (x, y)))
+            at = min(max((walked[near] - cell * 0.35) / length * rest, 0.002), 0.95)
+            fade = f'<animate attributeName="opacity" dur="{loop:.2f}s" repeatCount="indefinite" keyTimes="0;{at:.4f};{at + 0.004:.4f};{rest + 0.02:.4f};{rest + 0.045:.4f};1" values="1;1;0;0;1;1"/>'
+            glow = f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{cell * 0.95:.1f}" fill="url(#lamp)"/>' if v >= peak * 0.3 else ""
+            out.append(
+                f'<g>{fade}{glow}<use href="#pane" x="{x:.1f}" y="{y:.1f}" fill="{glass(v, peak)}"/></g>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="none" stroke="#D6FFF0" stroke-width="2" opacity="0"><animate attributeName="r" dur="{loop:.2f}s" repeatCount="indefinite" keyTimes="0;{at:.4f};{at + 0.018:.4f};1" values="4;4;{cell * 0.8:.0f};{cell * 0.8:.0f}"/><animate attributeName="opacity" dur="{loop:.2f}s" repeatCount="indefinite" keyTimes="0;{at:.4f};{at + 0.001:.4f};{at + 0.018:.4f};1" values="0;0;.9;0;0"/></circle>'
+            )
+        out.append(f'<use href="#lead" x="{x:.1f}" y="{y:.1f}"/>')
+        day = first + dt.timedelta(days=i)
+        if day.day == 1:
+            out.append(t(min(x, X1 - 26) - 10, tops[part] - 12, f"{day:%b}", 14, SOFT))
+
+    # the serpent, tail first so that the head lies on top
+    def follow(gap):
+        return f'<animateMotion dur="{loop:.2f}s" begin="{gap / 190 - loop:.3f}s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;1;1" keyTimes="0;{rest:.4f};1"><mpath href="#hunt"/></animateMotion>'
+
+    joints = 34
+    for k in range(joints, 0, -1):
+        r = (14.5 * (1 - (k / joints) ** 1.7) + 2.6) * s
+        fin = (
+            f'<path d="M{3*s:.1f},{-r:.1f}L{-7*s:.1f},{-r-7*s:.1f}L{-5*s:.1f},{-r+1:.1f}ZM{3*s:.1f},{r:.1f}L{-7*s:.1f},{r+7*s:.1f}L{-5*s:.1f},{r-1:.1f}Z" fill="#B47CFF"/>'
+            if k % 4 == 2 and k < joints - 5
+            else ""
+        )
+        out.append(
+            f'<g>{follow(k * 9 * s)}{fin}<ellipse rx="{r * 0.92:.1f}" ry="{r:.1f}" fill="{"#11463C" if k % 2 else "#1C6B5B"}" stroke="#5FE8BE" stroke-width="1.1"/>'
+            + (f'<circle r="{r * 0.26:.1f}" fill="#D6FFF0" opacity=".85"/>' if k % 4 == 0 else "")
+            + "</g>"
+        )
+    skull = (
+        f'<g transform="scale({s * 1.12:.3f})"><circle r="40" fill="url(#shglow)"/>'
+        + "".join(
+            f'<path d="M{-6 - 2 * abs(q)},{q * 5}Q{-22},{q * 11} {-32 + 3 * abs(q)},{q * 13}" fill="none" stroke="#B47CFF" stroke-width="2" stroke-linecap="round"/>'
+            for q in (-2, -1, 1, 2)
+        )
+        + "".join(
+            f'<path d="M12,{q * 7}Q28,{q * 15} 33,{q * 3}" fill="none" stroke="#8FF5D6" stroke-width="3" stroke-linecap="round"><animate attributeName="d" dur=".42s" repeatCount="indefinite" values="M12,{q * 7}Q28,{q * 15} 33,{q * 3};M12,{q * 7}Q27,{q * 21} 34,{q * 13};M12,{q * 7}Q28,{q * 15} 33,{q * 3}"/></path>'
+            for q in (-1, 1)
+        )
+        + '<path d="M24,0C18,-11 4,-16 -8,-13C-18,-10 -18,10 -8,13C4,16 18,11 24,0Z" fill="#0E3A33" stroke="#5FE8BE" stroke-width="1.6"/>'
+        + "".join(
+            f'<g transform="translate({x},{y}) rotate({a})"><ellipse rx="5.4" ry="2.5" fill="#03100C" stroke="#D6FFF0" stroke-width=".9"/><ellipse rx="3.6" ry="1" fill="#F2FFF9"/></g>'
+            for x, y, a in ((8, -6, 24), (8, 6, -24), (-4, -7.5, 12), (-4, 7.5, -12))
+        )
         + "</g>"
     )
+    out.append(f"<g>{follow(0)}{skull}</g>")
 
-
-def elements(groups):
-    """The tech stack as a periodic table. A soft glow walks through the tiles, one loop every 24 seconds."""
-    total = sum(len(g["items"]) for g in groups)
-    loop, n, y = 24, 0, 118
-    out = [head("The known elements", f"{total} arts and instruments which this civilization hath discovered")]
-    for g in groups:
-        cat, col = g["category"], g["colour"]
-        out.append(t(X0, y + 14, cat, 15, col, DISP) + alien(X1 - alien_w(cat, 3), y + 3, cat, 3, col, 0.55))
-        y += 28
-        for i, (symbol, name) in enumerate(g["items"]):
-            n += 1
-            out.append(tile(X0 + (i % COLS) * (TW + TGAP), y + (i // COLS) * (TH + TGAP), n, symbol, name, col, n * loop / total - loop, loop))
-        y += ((len(g["items"]) - 1) // COLS + 1) * (TH + TGAP) + 26
-    return "".join(out), y
-
-
-def orbit(YEAR, today):
-    """The past year as one orbit: a mark per day, today at the top."""
-    cx, cy, r, n = 450, 430, 218, len(YEAR)
-    peak = max(max(YEAR), 1)
-    first = today - dt.timedelta(days=n - 1)
-    out = [head("One turn of the sun", "Each mark is a day; the longer the mark, the more contributions were wrought therein.")]
-    ang = lambda i: -90 + i / n * 360
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="200" fill="url(#corona)"/><circle cx="{cx}" cy="{cy}" r="112" fill="url(#sun)"/>')
-    for i, v in enumerate(YEAR):
-        a = ang(i)
-        if v:
-            k = min(1, v / peak)
-            p, q = pol(cx, cy, r, a), pol(cx, cy, r + 9 + 58 * k, a)
-            out.append(
-                f'<path d="M{p[0]:.1f},{p[1]:.1f}L{q[0]:.1f},{q[1]:.1f}" stroke="{WHITE if v == peak else GOLD}" stroke-width="2.4" stroke-linecap="round"/>'
-            )
-        else:
-            p = pol(cx, cy, r + 2, a)
-            out.append(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="1" fill="{ICE}" opacity=".5"/>')
-        d = first + dt.timedelta(days=i)
-        if d.day == 1:
-            p, q, l = pol(cx, cy, r - 4, a), pol(cx, cy, r - 14, a), pol(cx, cy, r + 88, a)
-            out.append(
-                f'<path d="M{p[0]:.1f},{p[1]:.1f}L{q[0]:.1f},{q[1]:.1f}" stroke="{ICE}" stroke-width="1.5"/>'
-                + t(l[0], l[1] + 5, f"{d:%b}", 14, SOFT, anchor="middle")
-            )
-    ro = 176
-    out.append(
-        f'<circle cx="{cx}" cy="{cy}" r="{ro}" fill="none" stroke="{ICE}" stroke-width="1" stroke-dasharray="2 6" opacity=".5"/><g transform="translate({cx},{cy})"><g>{spin(60)}<path d="{arc(0, 0, ro, -132, -92)}" fill="none" stroke="{ICE}" stroke-width="2" opacity=".5"/><g transform="translate(0,-{ro})"><circle r="19" fill="{ICE}" opacity=".16"/><image href="{uri("planet.webp", "image/webp")}" x="-17" y="-17" width="34" height="34"/></g></g></g>'
-    )
-    ink = "#3A1E06"
-    out.append(
-        t(cx, cy + 8, f"{sum(YEAR):,}", 42, ink, DISP, "middle")
-        + t(cx, cy + 34, "contributions", 14, ink, anchor="middle", extra='font-weight="500"')
-        + t(cx, cy + 54, "in a twelvemonth", 14, ink, anchor="middle", extra='font-weight="500"')
-    )
+    foot = tops[1] + 7 * cell + 40
     if max(YEAR):
-        b = YEAR.index(peak)
+        best = first + dt.timedelta(days=YEAR.index(peak))
         out.append(
             t(
-                cx,
-                788,
-                f"Brightest of all days: {first+dt.timedelta(days=b):%d %b}, whereon {plural(peak, 'contribution')} {'was' if peak == 1 else 'were'} wrought",
+                450,
+                foot,
+                f"{plural(sum(YEAR), 'contribution')} in a twelvemonth. Brightest window: {best:%d %b}, with {peak}",
                 14,
-                WHITE,
+                GOLD,
                 anchor="middle",
             )
         )
-    return "".join(out), 830
+    # hide the serpent beyond the page edges
+    return f'<g clip-path="url(#pagew)">{"".join(out)}</g>', foot + 14
 
 
 def closing(motto, synced):
@@ -590,6 +610,7 @@ def build(
     if len(cosmos["types"]) != 10:
         raise ValueError("cosmos.types in profile_content.json must list exactly ten civilization types")
     defs.clear()
+    defs.append(f'<clipPath id="pagew"><rect width="{W}" height="2000"/></clipPath>')
     year_total = sum(year)
     numbers = [
         ("contributions", f"{year_total:,}"),
@@ -607,11 +628,10 @@ def build(
         origin(name, cosmos["role_line"], cosmos["focus"]),
         spectrum(stats["languages"]),
         energy(year[-60:], today),
-        worlds(cards),
         signals(events, cosmos["signals"]),
         artifacts(cosmos["relics"]),
-        elements(cosmos["elements"]),
-        orbit(year, today),
+        orrery(cosmos["rings"]),
+        devourer(year, today),
         closing(cosmos["motto"], synced),
     ):
         parts.append(f'<g transform="translate(0,{y})">{part}</g>')
@@ -625,7 +645,7 @@ def build(
         + ". Projects: "
         + ", ".join(c["title"] for c in cards)
         + ". Tools: "
-        + "; ".join(f'{g["category"]}: {", ".join(item[1] for item in g["items"])}' for g in cosmos["elements"])
+        + ", ".join(name for ring in cosmos["rings"] for name, _ in ring["icons"])
         + "."
     )
     return (

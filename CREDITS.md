@@ -11,6 +11,8 @@ The galaxy, planet, cosmic web and black hole pictures in `assets/cosmos/` were 
 | [Michroma](https://github.com/googlefonts/Michroma-font) | Titles | The Michroma Project Authors | SIL Open Font License 1.1 (`assets/cosmos/OFL-Michroma.txt`) |
 | [IBM Plex Mono](https://github.com/IBM/plex) | Text | IBM Corp. | SIL Open Font License 1.1 (`assets/cosmos/OFL-IBM-Plex-Mono.txt`) |
 
+The tech stack logos in `assets/cosmos/icons.json` come from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0 1.0) and [Devicon](https://github.com/devicons/devicon) (MIT, `assets/cosmos/MIT-Devicon.txt`). Some colours are lightened so they show on black. The logos are trademarks of their owners and only show which tools are used.
+
 The scale of civilizations begins with Nikolai Kardashev, who described Types I to III in 1964. The later types follow science fiction and this theme's own invention. *Per aspera ad astra* is a traditional Latin phrase.
 
 # Engineer's Codex theme (`codex`)

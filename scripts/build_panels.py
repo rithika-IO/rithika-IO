@@ -295,12 +295,6 @@ def stack_of(repo: dict) -> str:
     return " · ".join(SHORT_NAMES.get(name, name) for name in main[:2]) or repo.get("language") or "Mixed"
 
 
-def main_language(repo: dict) -> str:
-    """The language with the most code, ignoring styling and build files when there is a choice."""
-    ranked = [name for name, _ in sorted(repo.get("language_sizes", {}).items(), key=lambda kv: kv[1], reverse=True)]
-    return next((name for name in ranked if name not in SUPPORT_LANGUAGES), None) or repo.get("language") or "Mixed"
-
-
 def repo_cards(repos: list[dict], settings: dict, now: dt.datetime) -> list[dict]:
     """Callout cards for every public repo, most recently pushed first.
 
@@ -317,7 +311,7 @@ def repo_cards(repos: list[dict], settings: dict, now: dt.datetime) -> list[dict
     for repo in shown:
         pushed = dt.datetime.fromisoformat(repo["pushed_at"].replace("Z", "+00:00"))
         kind = project_type(repo, overrides)
-        cards.append({"spot": "cockpit", "title": repo["name"], "kind": kind, "language": main_language(repo),
+        cards.append({"spot": "cockpit", "title": repo["name"], "kind": kind,
                       "rows": [[kind, "project type"], [stack_of(repo), "stack"],
                                [f'★ {repo.get("stargazers_count", 0)} · {time_ago(pushed, now)}', "stars · last push"]]})
     return cards
