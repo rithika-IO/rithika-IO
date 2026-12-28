@@ -12,6 +12,9 @@ How one scene replaces another
     the previous one, and beam() keeps a bright line on the edge between them.
     All of them share one timeline (LOOP seconds), so they cannot drift apart.
 
+Who holds the picture is a separate matter: cosmos_powers.py adds the ships,
+creatures and frames of the two ages, and the break-in between them.
+
 The galaxy, planet, cosmic web and black hole are small pictures in
 assets/cosmos/, computed for this theme. Everything else is drawn here.
 """
@@ -28,6 +31,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets" / "cosmos"
 W, SCAN_H = 900, 1090
 BG, ICE, DIM, GOLD, WHITE = "#04050A", "#8FD8FF", "#5E88A6", "#FFC46B", "#F2F6FA"
 DISP = "Michroma, 'Eurostile Extended', Verdana, sans-serif"
+MINT = "#7CF0CC"  # accent of the second age
 MONO = "'IBM Plex Mono', Menlo, Consolas, monospace"
 
 
@@ -101,13 +105,6 @@ def header(name, tagline, login, date):
 CX, CY, RAD, TILT, SQ, TURN = 450, 592, 408, -16, 0.46, 160
 
 
-def on_disc(r, deg):
-    a = math.radians(deg)
-    x, y = r * math.cos(a), r * math.sin(a) * SQ
-    b = math.radians(TILT)
-    return CX + x * math.cos(b) - y * math.sin(b), CY + x * math.sin(b) + y * math.cos(b)
-
-
 def galaxy():
     ticks = "".join(
         f'<path d="M{(RAD+8)*math.cos(a):.1f},{(RAD+8)*math.sin(a):.1f}L{(RAD+(22 if k%6==0 else 14))*math.cos(a):.1f},{(RAD+(22 if k%6==0 else 14))*math.sin(a):.1f}"/>'
@@ -126,10 +123,10 @@ def galaxy():
 
 
 GAL = galaxy()
-RIDE = [on_disc(250, 150 - 10 * k) for k in range(37)]
 # ---------------------------------------------------------------- ten dominions
 STEP, WIPE, N = 6.0, 1.3, 10  # seconds per type, seconds the scan beam takes to cross, number of types
 LOOP = STEP * N
+FALLS_AT = 5  # types up to this number belong to the first age; the next power breaks in during it
 BEG = f'begin="-{WIPE}s"'  # start just after a wipe, so the page opens on a finished picture
 X0, Y0, SW, SH = 24, 218, W - 48, 660  # survey area
 CX, CY = 450, 572
@@ -202,10 +199,7 @@ def s_planet():
         return f'<g transform="rotate({rot})">{bk}</g>', f'<g transform="rotate({rot})">{front}{sats}</g>'
 
     o = [orbit(300, 58, -18, 24, 5), orbit(338, 96, 12, 34, 4)]
-    return (
-        f'<g transform="translate({CX},{CY+10})">{o[0][0]}{o[1][0]}<image href="{uri("planet.webp","image/webp")}" x="{-k:.0f}" y="{-k:.0f}" width="{2*k:.0f}" height="{2*k:.0f}"/>{o[0][1]}{o[1][1]}</g>',
-        (CX + 18, CY + 34),
-    )
+    return f'<g transform="translate({CX},{CY+10})">{o[0][0]}{o[1][0]}<image href="{uri("planet.webp","image/webp")}" x="{-k:.0f}" y="{-k:.0f}" width="{2*k:.0f}" height="{2*k:.0f}"/>{o[0][1]}{o[1][1]}</g>'
 
 
 def s_star():
@@ -238,17 +232,16 @@ def s_star():
         + "".join(half(*r, False, i) for i, r in enumerate(rings))
         + f'<circle r="{R*1.9}" fill="url(#corona2)"><animate attributeName="r" values="{R*1.8};{R*2.05};{R*1.8}" dur="4s" repeatCount="indefinite"/></circle><circle r="{R}" fill="url(#sun)"/>'
         + "".join(half(*r, True, i) for i, r in enumerate(rings))
-        + "</g>",
-        (CX + 204, CY - 96),
+        + "</g>"
     )
 
 
 def s_galaxy():
-    return GAL, None
+    return GAL
 
 
 def s_web():
-    return f'<image href="{uri("web.webp","image/webp")}" x="{CX-450}" y="{CY-320}" width="900" height="640"/>', (CX + 108, CY - 52)
+    return f'<image href="{uri("web.webp","image/webp")}" x="{CX-450}" y="{CY-320}" width="900" height="640"/>'
 
 
 def s_bubbles():
@@ -281,7 +274,7 @@ def s_bubbles():
             f'<circle r="{r}" fill="url(#bub{i%3})"/>{g}<circle r="{r}" fill="none" stroke="url(#rim{i%3})" stroke-width="{1+r/70:.1f}"/>'
             f'<path d="M{-r*.72:.1f},{-r*.42:.1f}A{r*.84:.1f},{r*.84:.1f} 0 0 1 {-r*.3:.1f},{-r*.78:.1f}" fill="none" stroke="#fff" stroke-width="{1+r/45:.1f}" stroke-linecap="round" opacity=".55"/></g></g>'
         )
-    return "".join(out), (450 + 106, 585 - 106)
+    return "".join(out)
 
 
 def s_time():
@@ -317,7 +310,6 @@ def s_time():
     grow(40, 610, 0, 4.2, 7, True)
     cols = ["#57D6C8", "#6FA8FF", "#A98BFF", "#FF8FB1"]
     out = []
-    spot = None
     for i, (d, w, key, dep, x2, y2) in enumerate(lines):
         c = GOLD if key else cols[(i * 7) % 4]
         out.append(
@@ -328,9 +320,7 @@ def s_time():
                 f'<circle r="{2.6 if key else 1.8}" fill="#fff"><animateMotion dur="{1.6 if key else 2.4}s" begin="-{(i*.37)%2.4:.2f}s" repeatCount="indefinite" path="{d}"/></circle>'
             )
         out.append(f'<circle cx="{x2:.0f}" cy="{y2:.0f}" r="{3.2 if key else 1.7}" fill="{c}"/>')
-        if key and spot is None and x2 > 330:
-            spot = (x2, y2)
-    return "".join(out), spot
+    return "".join(out)
 
 
 def s_weave():
@@ -362,7 +352,7 @@ def s_weave():
     for i in range(NX):
         u = -1 + 2 * i / (NX - 1)
         add([(u, 1 - 2 * j / 18) for j in range(19)], GOLD if i % 24 == 0 else "#7C8CFF", 1.4 if i % 24 == 0 else 0.9, 0.9 if i % 24 == 0 else 0.5)
-    return "".join(out), (CX + 4, CY - 150)
+    return "".join(out)
 
 
 def s_tesseract():
@@ -400,13 +390,11 @@ def s_tesseract():
     out.append(
         f'<path d="{D[0]}" stroke="#fff" stroke-width="7" stroke-linecap="round"><animate attributeName="d" dur="10s" {BEG} repeatCount="indefinite" values="{";".join(D)}"/></path>'
     )
-    ok = [i for i in range(16) if max(P[i][0] for P in fr) < 655]
-    best = max(ok, key=lambda i: min(P[i][0] for P in fr))
-    return "".join(out), [P[best] for P in fr]
+    return "".join(out)
 
 
 def s_hole():
-    return f'<image href="{uri("hole.webp","image/webp")}" x="{CX-430}" y="{CY-260}" width="860" height="520"/>', (CX + 118, CY - 122)
+    return f'<image href="{uri("hole.webp","image/webp")}" x="{CX-430}" y="{CY-260}" width="860" height="520"/>'
 
 
 def s_omega():
@@ -430,49 +418,43 @@ def s_omega():
             f'<g fill="none" stroke="#fff" stroke-width="1.2" opacity=".85"><path d="{pol(3,248)}"/><path d="{pol(3,248,180)}"/><path d="{pol(12,276)}"/></g>',
             80,
         )
-        + f'<circle r="96" fill="url(#omega2)"><animate attributeName="r" values="88;112;88" dur="5s" repeatCount="indefinite"/></circle><circle r="26" fill="#fff"/></g>',
-        (CX + 215, cy - 124),
+        + f'<circle r="96" fill="url(#omega2)"><animate attributeName="r" values="88;112;88" dur="5s" repeatCount="indefinite"/></circle><circle r="26" fill="#fff"/></g>'
     )
 
 
-def mark(x, y, name, kind):
-    k, an = (-1, "end") if x + 30 + max(len(kind) * 7.2, len(name) * 8.7) > W - 40 else (1, "start")
-    return (
-        f'<g transform="translate({x:.0f},{y:.0f})"><circle r="8" fill="{BG}" opacity=".7"/><circle r="2.6" fill="{GOLD}"/><circle r="8" fill="none" stroke="{GOLD}" stroke-width="1.2"/><circle r="8" fill="none" stroke="{GOLD}"><animate attributeName="r" values="8;20" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2s" repeatCount="indefinite"/></circle>'
-        f'<path d="M{6*k},-6L{20*k},-20H{28*k}" fill="none" stroke="{GOLD}" stroke-width="1.2"/><g paint-order="stroke" stroke="{BG}" stroke-width="5" stroke-linejoin="round">'
-        + t(33 * k, -17, name, 15, WHITE, anchor=an, extra='font-weight="500"')
-        + t(33 * k, 0, kind, 12, GOLD, anchor=an)
-        + "</g></g>"
-    )
-
-
-def ride(r, deg, name, kind):
-    pts = RIDE
-    return f'<g><animateTransform attributeName="transform" type="translate" dur="{TURN}s" repeatCount="indefinite" values="{";".join(f"{x:.0f},{y:.0f}" for x, y in pts)}"/>{mark(0, 0, name, kind)}</g>'
-
-
-def follow(pts, name, kind):
-    return f'<g><animateTransform attributeName="transform" type="translate" dur="10s" {BEG} repeatCount="indefinite" values="{";".join(f"{x:.0f},{y:.0f}" for x, y in pts)}"/>{mark(0, 0, name, kind)}</g>'
-
-
-def scenes(types, repos):
-    """All ten pictures, each inside its own clip window, with one project marked on each."""
+def scenes(types, powers):
+    """All ten pictures, each inside its own clip window, plus whichever power holds it."""
     out = []
     for i, f in enumerate((s_planet, s_star, s_galaxy, s_web, s_bubbles, s_time, s_weave, s_tesseract, s_hole, s_omega)):
-        body, spot = f()
+        body = f()
+        if i == 4:
+            body = f'<g id="multiverse">{body}</g>'
+        body += powers.empire_scene(i) + powers.shaper_scene(i)
+        acc = GOLD if i < FALLS_AT else MINT
         num, name, line_ = types[i]["numeral"], types[i]["name"], types[i]["line"]
         w = "TYPE " + num
         out.append(
-            f'<g clip-path="url(#w{i})">{body}{follow(spot, *repos[i % len(repos)]) if isinstance(spot, list) else mark(*spot, *repos[i % len(repos)]) if spot else ride(250, 150, *repos[i % len(repos)])}'
-            f'<g paint-order="stroke" stroke="{BG}" stroke-width="5" stroke-linejoin="round">{t(46, 300, w, 34, WHITE, DISP, ls=2)}{t(48, 328, name, 15, GOLD)}{t(48, 350, line_, 13, "#8FB3CB")}</g>{alien(48, 244, w, 3.6)}</g>'
+            f'<g clip-path="url(#w{i})">{body}'
+            f'<g paint-order="stroke" stroke="{BG}" stroke-width="5" stroke-linejoin="round">{t(46, 300, w, 34, WHITE, DISP, ls=2)}{t(48, 328, name, 15, acc)}{t(48, 350, line_, 13, "#8FB3CB")}</g>{alien(48, 244, w, 3.6)}{powers.break_in() if i == 4 else ""}</g>'
         )
     return "".join(out)
 
 
-def frame():
-    x0, y0, x1, y1, L = 24, 216, W - 24, 1066, 26
-    c = "".join(f'<path d="M{x},{y+dy*L}V{y}H{x+dx*L}"/>' for x, y, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)))
-    return f'<g fill="none" stroke="{ICE}" stroke-width="1.6" opacity=".8">{c}</g>'
+def captions(types):
+    """What each type stands for in software, centred under the picture. It changes as the beam passes the middle."""
+    out = []
+    for i, kind in enumerate(types):
+        title, line = kind["stands_for"], kind["caption"]
+        a, b, f = i * STEP + WIPE / 2, (i + 1) * STEP + WIPE / 2, 0.25
+        col = GOLD if i < FALLS_AT else MINT
+        if i < N - 1:
+            times, vals = [0, a, a + f, b - f, b, LOOP], [0, 0, 1, 1, 0, 0]
+        else:
+            times, vals = [0, WIPE / 2 - f, WIPE / 2, a, a + f, LOOP], [1, 1, 0, 0, 1, 1]
+        out.append(
+            f'<g opacity="{int(i == 0)}">{anim("opacity", times, vals)}{t(W / 2, 898, title, 17, WHITE, DISP, "middle")}{t(W / 2, 922, line, 14, col, anchor="middle")}</g>'
+        )
+    return "".join(out)
 
 
 def readouts(d):
@@ -507,7 +489,9 @@ def ladder(types):
     for i, x in enumerate(xs):
         a = i * STEP + WIPE
         on = lambda off, yes: anim("fill", [0, a, a, LOOP] if i else [0, WIPE * 0.8, WIPE * 0.8, LOOP], [off, off, yes, yes])
-        base = [f'<path d="M{x:.1f},{y-7}l7,7l-7,7l-7,-7z" stroke="{GOLD}" stroke-width="1.3" fill="{BG}">{on(BG, GOLD)}</path>']
+        base = [
+            f'<path d="M{x:.1f},{y-7}l7,7l-7,7l-7,-7z" stroke="{GOLD if i < FALLS_AT else MINT}" stroke-width="1.3" fill="{BG}">{on(BG, GOLD if i < FALLS_AT else MINT)}</path>'
+        ]
         b = (i + 1) * STEP
         cur = anim(
             "opacity",
@@ -516,7 +500,7 @@ def ladder(types):
         )
         base.append(t(x, y + 38, types[i]["numeral"], 13, "#8FB3CB", DISP, "middle") + t(x, y + 60, types[i]["word"], 12, DIM, anchor="middle"))
         base.append(
-            f'<g opacity="{1 if i == 0 else 0}">{cur}<rect x="{x-42:.1f}" y="{y+22}" width="84" height="46" fill="{BG}"/>{t(x, y+38, types[i]["numeral"], 15, WHITE, DISP, "middle")}{t(x, y+60, types[i]["word"], 12, GOLD, anchor="middle")}</g>'
+            f'<g opacity="{1 if i == 0 else 0}">{cur}<rect x="{x-42:.1f}" y="{y+22}" width="84" height="46" fill="{BG}"/>{t(x, y+38, types[i]["numeral"], 15, WHITE, DISP, "middle")}{t(x, y+60, types[i]["word"], 12, GOLD if i < FALLS_AT else MINT, anchor="middle")}</g>'
         )
         out += base
     out.append(
@@ -548,7 +532,6 @@ def scan_defs() -> str:
 <clipPath id="survey"><rect x="{X0}" y="{Y0}" width="{SW}" height="{SH}"/></clipPath><image id="gal" href="{uri("galaxy.webp", "image/webp")}" x="-{RAD}" y="-{RAD}" width="{RAD*2}" height="{RAD*2}"/>"""
 
 
-def scan(types: list[dict], repos: list[tuple[str, str]], numbers: list[tuple[str, object]]) -> str:
-    """The whole opening picture. `repos` is (name, "kind · language"), one per type."""
-    repos = repos or [("uncharted", "no projects yet")]
-    return scenes(types, repos) + beam() + frame() + readouts(numbers) + ladder(types)
+def scan(types: list[dict], numbers: list[tuple[str, object]], powers) -> str:
+    """The whole opening picture. `powers` is the cosmos_powers module, which adds the two ages and their frames."""
+    return scenes(types, powers) + beam() + powers.frames() + readouts(numbers) + captions(types) + ladder(types)

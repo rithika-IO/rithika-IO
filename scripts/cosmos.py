@@ -7,7 +7,8 @@ draws the sections below it and puts the page together. All wording that is
 likely to change is in profile_content.json, in the "cosmos" block.
 
 Sections, top to bottom:
-    scan        ten civilization types, changing every six seconds
+    scan        ten civilization types, changing every six seconds, and the two powers
+                that hold them (cosmos_powers.py)
     vitals      contributions this year, streak, grade
     origin      star map: four interests, and the name in binary
     spectrum    languages as bands of starlight
@@ -30,6 +31,7 @@ import math
 import random
 import re
 
+import cosmos_powers
 from codex import shorten, title_lines
 from cosmos_scan import BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, alien_w, esc, fonts, header, scan, scan_defs, stars, t, uri
 
@@ -596,7 +598,8 @@ def build(
         ("stars bestowed", f'{stats["stars"]:,}'),
         ("days unbroken", streaks["current"]["length"]),
     ]
-    opening = scan(cosmos["types"], [(shorten(c["title"], 26), f'{c["kind"]} · {c["language"]}') for c in cards], numbers)
+    cosmos_powers.configure(cosmos["ages"])
+    opening = scan(cosmos["types"], numbers, cosmos_powers)
 
     parts, y = [], SCAN_H + 40
     for part, height in (
@@ -627,7 +630,7 @@ def build(
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="{esc(summary)}">\n'
-        f'<title>{esc(summary)}</title>\n<defs><style>{fonts()}</style>{scan_defs()}{"".join(defs)}</defs>\n'
+        f'<title>{esc(summary)}</title>\n<defs><style>{fonts()}</style>{scan_defs()}{cosmos_powers.defs()}{"".join(defs)}</defs>\n'
         f'<rect width="{W}" height="{height}" fill="{BG}"/>{behind}{stars()}\n{opening}\n{header(name, cosmos["tagline"], login, synced[:10])}\n'
         + "\n".join(parts)
         + "\n</svg>\n"

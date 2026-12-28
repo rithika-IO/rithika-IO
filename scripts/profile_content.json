@@ -1,6 +1,6 @@
 {
   "theme": "cosmos",
-  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), elements (the tech stack as a periodic table: [symbol, name] pairs, symbols must be unique) and motto.",
+  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten, each with the stage of software it stands_for and a caption), ages (names of the two powers and the line shown at the takeover), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), elements (the tech stack as a periodic table: [symbol, name] pairs, symbols must be unique) and motto.",
   "profile": {
     "full_name": "Rithika Mandiv",
     "name": "RITHIKA MANDIV",
@@ -643,17 +643,22 @@
   "cosmos": {
     "tagline": "Reliable by design",
     "types": [
-      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet"},
-      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star"},
-      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy"},
-      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe"},
-      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse"},
-      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time"},
-      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure"},
-      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension"},
-      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law"},
-      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega"}
+      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet", "stands_for": "A single function", "caption": "It doeth one thing, and doeth it well"},
+      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star", "stands_for": "A living service", "caption": "It burneth day and night, and must not fail"},
+      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy", "stands_for": "Many services", "caption": "Each speaketh to the next by contract"},
+      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe", "stands_for": "The database", "caption": "All is remembered, and nothing is lost"},
+      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse", "stands_for": "Many branches", "caption": "A thousand versions live at once"},
+      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time", "stands_for": "The history", "caption": "Every past may be summoned back"},
+      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure", "stands_for": "The architecture", "caption": "Pull one thread, and all the cloth is moved"},
+      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension", "stands_for": "The scale", "caption": "It groweth, yet doth not break"},
+      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law", "stands_for": "The tests", "caption": "What breaketh the law shall not pass"},
+      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega", "stands_for": "Reliable by design", "caption": "Thus is the work complete"}
     ],
+    "ages": {
+      "first": "The First Age: the Iron Faithful",
+      "second": "The Second Age: the Shapers of Flesh",
+      "message": "Thy form was but a draft."
+    },
     "role_line": "Backend Engineer · Software Engineering undergraduate · Sri Lanka",
     "focus": [
       "Backend Engineering",
