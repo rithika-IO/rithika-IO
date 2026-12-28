@@ -1,6 +1,6 @@
 {
-  "theme": "codex",
-  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon).",
+  "theme": "cosmos",
+  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), elements (the tech stack as a periodic table: [symbol, name] pairs, symbols must be unique) and motto.",
   "profile": {
     "full_name": "Rithika Mandiv",
     "name": "RITHIKA MANDIV",
@@ -531,7 +531,9 @@
     "hide": [],
     "types": {
       "product_api": "Backend service",
-      "aircraft-tracker": "Full-stack"
+      "aircraft-tracker": "Full-stack",
+      "WildoraLK": "Full-stack",
+      "axon": "Deep learning engine"
     }
   },
   "quotes": [
@@ -637,5 +639,201 @@
     ],
     "atlas_title": "The Burden of Atlas",
     "atlas_subtitle": "He carries the works; every turn of the globe brings another."
+  },
+  "cosmos": {
+    "tagline": "Reliable by design",
+    "types": [
+      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet"},
+      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star"},
+      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy"},
+      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe"},
+      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse"},
+      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time"},
+      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure"},
+      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension"},
+      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law"},
+      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega"}
+    ],
+    "role_line": "Backend Engineer · Software Engineering undergraduate · Sri Lanka",
+    "focus": [
+      "Backend Engineering",
+      "Full-Stack Development",
+      "Software Quality & Testing",
+      "Machine Learning"
+    ],
+    "signals": [
+      "Alas! A merge conflict is come upon main.",
+      "Lo, every test is green. Thus may we ascend.",
+      "A flaky test wandereth the dark. Tread softly.",
+      "PostgreSQL hath consulted its index. All is swift.",
+      "Deploy not upon a Friday, lest sorrow find thee.",
+      "The coffee is restored, and thus our courage."
+    ],
+    "relics": [
+      {"name": "The Star Forge", "tech": "Java · Spring Boot", "colour": "#FFC46B"},
+      {"name": "The Weaver's Thread", "tech": "Go · concurrency", "colour": "#7FD4FF"},
+      {"name": "The Tireless Mill", "tech": "GitHub Actions · CI", "colour": "#8FE8C0"},
+      {"name": "The Oracle's Heart", "tech": "Python · Pandas", "colour": "#FF9FB6"},
+      {"name": "The Bridge of Worlds", "tech": "React · TS · Node.js", "colour": "#D3A4FF"},
+      {"name": "The Dark Engine", "tech": "C# · .NET", "colour": "#A9B6FF"}
+    ],
+    "elements": [
+      {
+        "category": "Programming Languages",
+        "colour": "#FFC46B",
+        "items": [
+          ["Jv", "Java"],
+          ["Py", "Python"],
+          ["Js", "JavaScript"],
+          ["Ts", "TypeScript"],
+          ["Cs", "C#"],
+          ["Go", "Go"],
+          ["Cp", "C++"],
+          ["Sq", "SQL"]
+        ]
+      },
+      {
+        "category": "Frontend",
+        "colour": "#7FD4FF",
+        "items": [
+          ["Ht", "HTML"],
+          ["Cc", "CSS"],
+          ["Re", "React"],
+          ["Nx", "Next.js"],
+          ["Tw", "Tailwind CSS"],
+          ["Vi", "Vite"],
+          ["Tq", "TanStack Query"],
+          ["Rr", "React Router"],
+          ["Gs", "GSAP"],
+          ["Th", "Three.js"],
+          ["Sh", "shadcn/ui"],
+          ["Lf", "Leaflet"],
+          ["Fm", "Framer Motion"],
+          ["Rc", "Recharts"],
+          ["Rx", "Radix UI"],
+          ["Hf", "React Hook Form"],
+          ["Rn", "React Native"],
+          ["Ex", "Expo"],
+          ["Fx", "JavaFX"]
+        ]
+      },
+      {
+        "category": "Backend & Frameworks",
+        "colour": "#8FE8C0",
+        "items": [
+          ["No", "Node.js"],
+          ["Ep", "Express"],
+          ["Ph", "PHP"],
+          ["Nt", ".NET"],
+          ["As", "ASP.NET Core"],
+          ["Sb", "Spring Boot"],
+          ["Ef", "Entity Framework"],
+          ["Hb", "Hibernate"],
+          ["Pr", "Prisma"],
+          ["Bq", "BullMQ"],
+          ["Fa", "FastAPI"],
+          ["So", "Socket.IO"],
+          ["Ws", "WebSockets"],
+          ["Jw", "JWT"],
+          ["Zd", "Zod"],
+          ["Oa", "OpenAPI"],
+          ["Cb", "Cobra"]
+        ]
+      },
+      {
+        "category": "Databases",
+        "colour": "#A9B6FF",
+        "items": [
+          ["Pg", "PostgreSQL"],
+          ["My", "MySQL"],
+          ["Sl", "SQLite"],
+          ["Rd", "Redis"],
+          ["Gi", "PostGIS"],
+          ["Dz", "Drizzle ORM"],
+          ["Fw", "Flyway"]
+        ]
+      },
+      {
+        "category": "Data & Machine Learning",
+        "colour": "#FF9FB6",
+        "items": [
+          ["Pd", "Pandas"],
+          ["Np", "NumPy"],
+          ["Sk", "Scikit-learn"],
+          ["F1", "FastF1"],
+          ["Sm", "Streamlit"],
+          ["Da", "Data Analysis"],
+          ["Cl", "Classification"],
+          ["Rg", "Regression"],
+          ["Ct", "Clustering"],
+          ["Em", "Ensemble Methods"],
+          ["Nn", "Neural Networks"],
+          ["Ml", "MLOps"],
+          ["Cm", "Cloud ML"]
+        ]
+      },
+      {
+        "category": "LLM Applications",
+        "colour": "#D3A4FF",
+        "items": [
+          ["Pe", "Prompt Engineering"],
+          ["Ra", "RAG Systems"],
+          ["Lc", "LangChain"],
+          ["Lg", "LangGraph"],
+          ["Pn", "Pydantic"],
+          ["Su", "Structured Output"],
+          ["Tc", "Tool Calling"],
+          ["Ai", "AI Agents"],
+          ["Oi", "OpenAI API"],
+          ["Ni", "NVIDIA NIM"],
+          ["Gr", "Gradio"]
+        ]
+      },
+      {
+        "category": "Testing",
+        "colour": "#FFE38A",
+        "items": [
+          ["Ju", "JUnit"],
+          ["Mk", "Mockito"],
+          ["Xu", "xUnit"],
+          ["Te", "Testcontainers"],
+          ["Pt", "pytest"],
+          ["Vt", "Vitest"],
+          ["St", "Supertest"],
+          ["Gt", "GoogleTest"]
+        ]
+      },
+      {
+        "category": "Tools & Infrastructure",
+        "colour": "#A8C4D6",
+        "items": [
+          ["Gh", "GitHub"],
+          ["Gc", "Git"],
+          ["Ga", "GitHub Actions"],
+          ["Dk", "Docker"],
+          ["Aw", "AWS"],
+          ["Vc", "Vercel"],
+          ["Rw", "Railway"],
+          ["Vs", "VS Code"],
+          ["Ij", "IntelliJ IDEA"],
+          ["Ri", "Rider"],
+          ["Fi", "Figma"],
+          ["Mv", "Maven"],
+          ["Ck", "CMake"],
+          ["Es", "ESLint"],
+          ["Sg", "Semgrep"],
+          ["Sc", "SonarQube Cloud"],
+          ["Rf", "Ruff"],
+          ["Gl", "golangci-lint"],
+          ["Gz", "GoReleaser"],
+          ["Db", "Dependabot"],
+          ["Jn", "Jupyter Notebook"]
+        ]
+      }
+    ],
+    "motto": {
+      "latin": "Per aspera ad astra",
+      "english": "Which is to say: “through hardships unto the stars”"
+    }
   }
 }

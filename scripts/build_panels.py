@@ -14,6 +14,7 @@ The split:
     build_panels.py   data: GitHub API calls, streaks, grade, recent activity
     codex.py          presentation: the Engineer's Codex theme (Renaissance notebook)
     dashboard.py      presentation: the F1 mission-control theme
+    cosmos.py         presentation: the Ascension theme (space survey; its opening scan is in cosmos_scan.py)
 profile_content.json chooses one with "theme".
 
 Inputs
@@ -22,7 +23,7 @@ Inputs
     OUT_DIR                       output folder (also holds github-snake-dark.svg for the dashboard theme)
     DISPLAY_TZ                    time zone for times shown on the image (default Asia/Colombo)
     scripts/profile_content.json  name, number, callouts, trophies, tech stack and radio messages
-    assets/                       images embedded in the image (car photo, RW mark, assets/codex/ artworks)
+    assets/                       images embedded in the image (car photo, RW mark, assets/codex/ artworks, assets/cosmos/ pictures)
 
 Output
     OUT_DIR/profile.svg
@@ -42,6 +43,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import codex
+import cosmos
 import dashboard
 
 LOGIN = os.environ.get("GH_USER", "rithika-IO")
@@ -293,6 +295,12 @@ def stack_of(repo: dict) -> str:
     return " · ".join(SHORT_NAMES.get(name, name) for name in main[:2]) or repo.get("language") or "Mixed"
 
 
+def main_language(repo: dict) -> str:
+    """The language with the most code, ignoring styling and build files when there is a choice."""
+    ranked = [name for name, _ in sorted(repo.get("language_sizes", {}).items(), key=lambda kv: kv[1], reverse=True)]
+    return next((name for name in ranked if name not in SUPPORT_LANGUAGES), None) or repo.get("language") or "Mixed"
+
+
 def repo_cards(repos: list[dict], settings: dict, now: dt.datetime) -> list[dict]:
     """Callout cards for every public repo, most recently pushed first.
 
@@ -309,7 +317,7 @@ def repo_cards(repos: list[dict], settings: dict, now: dt.datetime) -> list[dict
     for repo in shown:
         pushed = dt.datetime.fromisoformat(repo["pushed_at"].replace("Z", "+00:00"))
         kind = project_type(repo, overrides)
-        cards.append({"spot": "cockpit", "title": repo["name"], "kind": kind,
+        cards.append({"spot": "cockpit", "title": repo["name"], "kind": kind, "language": main_language(repo),
                       "rows": [[kind, "project type"], [stack_of(repo), "stack"],
                                [f'★ {repo.get("stargazers_count", 0)} · {time_ago(pushed, now)}', "stars · last push"]]})
     return cards
@@ -399,7 +407,8 @@ def main() -> None:
         sys.exit("GITHUB_TOKEN is not set")
     content = json.loads(CONTENT_FILE.read_text(encoding="utf-8"))
     # "theme" in profile_content.json picks the look: "codex" (Renaissance notebook)
-    # or "dashboard" (the F1 mission-control design). Both read the same data.
+    # "cosmos" (Ascension, a space survey) or "dashboard" (the F1 mission-control design).
+    # All of them read the same data.
     theme = content.get("theme", "dashboard")
     if theme == "dashboard" and not SNAKE_FILE.exists():
         sys.exit(f"{SNAKE_FILE} not found; the snake must be generated before this script runs")
@@ -414,13 +423,14 @@ def main() -> None:
     year_total = sum(days.get(today - dt.timedelta(days=offset), 0) for offset in range(365))
 
     events = fetch_events(now)
-    if theme == "codex":
-        svg = codex.build(
+    if theme in ("codex", "cosmos"):
+        svg = {"codex": codex, "cosmos": cosmos}[theme].build(
             content, stats, streaks, grade, percentile,
             year=recent_daily(days, today, 365),
             events=events,
             synced=sync_label(now),
             today=today,
+            login=LOGIN,
         )
     else:
         svg = dashboard.build(
