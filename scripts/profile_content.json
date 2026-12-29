@@ -1,6 +1,6 @@
 {
   "theme": "cosmos",
-  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten, each with a whisper shown under the picture), ages (names of the two powers and the line shown at the takeover), lore (one story line per section; {languages} becomes the number of languages), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), rings (the tech stack as orbits of logos, inner ring first: turn is seconds per turn, icons are [name, key] pairs, and each key must exist in assets/cosmos/icons.json) and motto.",
+  "_readme": "Content for the profile image (drawn by dashboard.py). profile.full_name and race_number appear in the header. car_callouts are the four skill cards at the tyres; spot is front_left, front_right, rear_left or rear_right. The cockpit shows one card per public repo, read from GitHub on every run and interleaved with the skill cards. repo_showcase controls it: limit caps how many repos (null = all, newest pushes first), hide lists repo names to leave out, and types sets a repo's project type by name, e.g. {\"CareNexus\": \"Enterprise app\"}, when the automatic guess is wrong. trophies, tech_stack and radio_messages fill their panels. In tech_stack, text_width is the label width in pixels at 16px bold (leave it out and it is estimated) and icon is an SVG path on a 24x24 grid from simpleicons.org (null for a plain dot). quotes rotate in the band under the header, 7 seconds each; keep each under about 120 characters so it fits on two lines. driver_profile is the JSON-style card next to Powertrain: a list of [key, value] pairs, where a value can be a list (about 12 printed lines fit, braces included). theme picks the design: 'codex' or 'dashboard'. The codex block holds the codex wording: subtitle, motto, the Vitruvian limb names (keyed by the same spots as car_callouts), the card row labels, the flight subtitle, whispers (oracle lines, about 60 characters each) and laurels (icon: column, wing, hammer, owl, club or moon). theme can also be 'cosmos' (Ascension), whose wording is all in the cosmos block: tagline, types (the ten civilization types, exactly ten, each with a summary for the top right corner and two lines of chronicle under the picture), ages (names of the two powers and the line shown at the takeover), lore (one story line per section; {languages} becomes the number of languages), focus (four interests on the star map), signals (rotating messages, about 48 characters each), relics (six trophies), rings (the tech stack as orbits of logos, inner ring first: turn is seconds per turn, icons are [name, key] pairs, and each key must exist in assets/cosmos/icons.json) and motto.",
   "profile": {
     "full_name": "Rithika Mandiv",
     "name": "RITHIKA MANDIV",
@@ -643,32 +643,33 @@
   "cosmos": {
     "tagline": "Reliable by design",
     "types": [
-      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet", "whisper": "One world, one repository. Guard it well."},
-      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star", "whisper": "Feed the star with coffee, lest the build grow cold."},
-      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy", "whisper": "Ten thousand ships await thy merge."},
-      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe", "whisper": "The logs remember what the engineer forgetteth."},
-      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse", "whisper": "In some universe, the tests passed the first time."},
-      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time", "whisper": "Git hath seen thy past, and forgetteth nothing."},
-      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure", "whisper": "Refactor in faith, but keep thy backups."},
-      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension", "whisper": "The bug dwelleth in a dimension thou hast not logged."},
-      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law", "whisper": "No law standeth higher than a failing test."},
-      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega", "whisper": "At the end of all things, the server yet standeth."}
+      {"numeral": "I", "name": "Planetary dominion", "line": "Lo, it commandeth a whole world", "word": "planet", "summary": "It harnesseth all the power that falleth upon its world: wind, tide and flame. Its storms are tamed, and all its folk share one cradle.", "chronicle": ["Two worlds, of one blood both, did war beneath one sun,", "and from the ashes swore to heir the firmament."]},
+      {"numeral": "II", "name": "Stellar dominion", "line": "It drinketh the fire of a star", "word": "star", "summary": "It girdeth its sun with a thousand rings, and letteth no ray go to waste. No winter, nor any falling stone, may end it now.", "chronicle": ["The iron priests did wed their mortal flesh to engines,", "and launched cathedrals forth upon the tide of light."]},
+      {"numeral": "III", "name": "Galactic dominion", "line": "Ten thousand suns do bow to it", "word": "galaxy", "summary": "It draweth upon every star of its galaxy. Its ships are as the sand, and its heralds journey for an age to bear one word.", "chronicle": ["A million worlds did bend the knee to one gold lord,", "whose mind doth burn, a beacon in the gaping dark."]},
+      {"numeral": "IV", "name": "Universal dominion", "line": "All that is, it holdeth in hand", "word": "universe", "summary": "It commandeth the dark web whereon all galaxies are strung. To such a folk, the whole of heaven is but one kingdom.", "chronicle": ["Alas! the best-loved son took arms against his sire,", "and brother slew his brother, till the heavens bled."]},
+      {"numeral": "V", "name": "Multiversal dominion", "line": "It walketh betwixt universes", "word": "multiverse", "summary": "It passeth from one universe unto another, as thou passest from room to room. What it loseth in one, it seeketh in the next.", "chronicle": ["Ten thousand winters hath the dying king sat throned,", "whilst hungry gods behind the veil do laugh at him."]},
+      {"numeral": "VI", "name": "Temporal dominion", "line": "Past and morrow alike obey it", "word": "time", "summary": "Time is to it a garden of many paths. It may walk in yesterday, or prune a morrow ere it bloom.", "chronicle": ["Then came such wanderers as were old ere suns were lit,", "who deemed all flesh but clay, and they the potter's hand."]},
+      {"numeral": "VII", "name": "Architect dominion", "line": "It weaveth the loom of all worlds", "word": "structure", "summary": "It buildeth the frame whereon all universes hang, and mendeth the loom whensoever a thread doth break.", "chronicle": ["They brake mankind, and wrought him into beast and worm,", "and into living walls that wist not their own names."]},
+      {"numeral": "VIII", "name": "Transcendent dominion", "line": "No mortal eye may behold its form", "word": "dimension", "summary": "It hath cast off flesh and place. We behold but its shadow, as a painted man might guess at one who liveth.", "chronicle": ["Full forty million years they reigned, then gat them hence,", "and left their monstrous garden to the silent stars."]},
+      {"numeral": "IX", "name": "Lawmaker dominion", "line": "By its decree are all laws writ", "word": "law", "summary": "What we name the laws of nature are but its edicts. At its word, light may tarry, and the stone may rise.", "chronicle": ["Yet in the beast a mind did stir, and marked the stars,", "and wept, remembering that once he was a man."]},
+      {"numeral": "X", "name": "Omega dominion", "line": "Thus did it become all things", "word": "omega", "summary": "It is the beginning and the end. Naught lieth beyond it, and none may ask its name, for all that asketh is itself.", "chronicle": ["When time is old, a stranger lifteth up one skull:", "“Alas, what wert thou, dust, that thou didst dream so high?”"]}
     ],
     "ages": {
       "first": "The First Age: the Iron Faithful",
       "second": "The Second Age: the Shapers of Flesh",
       "message": "Thy form was but a draft."
     },
+    "oath": "Four windows hath his chapel, and by their light he worketh.",
     "lore": {
-      "signs": "While the furnace burneth, the Faithful do not kneel.",
-      "origin": "From one small world he came, and swore the oath of iron.",
+      "signs": "Whilst yet the furnace burneth, the Faithful shall not kneel.",
+      "origin": "From one small world came he, and sware the oath of iron.",
       "light": "{languages} tongues hath the choir, and each commandeth a machine.",
-      "fires": "Threescore nights the forges burned against the dark.",
-      "tidings": "The last vox of the fleet. After this, only silence.",
-      "relics": "They kept our treasures, though they knew not their use.",
-      "orrery": "Every craft we made, they set in orbit as a trophy.",
+      "fires": "Threescore nights did the forges burn against the dark.",
+      "tidings": "Hark! The last vox of the fleet; thereafter, naught but silence.",
+      "relics": "They kept our treasures, yet wist not the use thereof.",
+      "orrery": "Every craft we wrought, they set in orbit for a trophy.",
       "devourer": "It eateth the light of our years, and is never filled.",
-      "end": "Yet one window was lit again."
+      "end": "Yet lo, one window was lit again."
     },
     "role_line": "Backend Engineer · Software Engineering undergraduate · Sri Lanka",
     "focus": [

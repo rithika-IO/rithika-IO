@@ -25,7 +25,7 @@ from cosmos_scan import BEG, BG, DISP, FALLS_AT, GOLD, LOOP, STEP, SH, SW, W, WH
 
 BRASS, IRON, EMBER = "#B8925A", "#15121A", "#FF9A3C"
 FLESH, VIOLET, SPORE = "#5FE8BE", "#B47CFF", "#D6FFF0"
-FALL = (FALLS_AT - 1) * STEP + 2.9  # when the break-in starts (Type V has been visible for 1.6 s)
+FALL = FALLS_AT * STEP - 3.1  # when the break-in starts: late in its scene, so the summary can be read first
 Y1 = 1066
 WORDS = {"first": "", "second": "", "message": ""}
 

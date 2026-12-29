@@ -24,6 +24,7 @@ from __future__ import annotations
 import base64
 import math
 import random
+import textwrap
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets" / "cosmos"
@@ -122,7 +123,7 @@ def galaxy():
 
 GAL = galaxy()
 # ---------------------------------------------------------------- ten dominions
-STEP, WIPE, N = 6.0, 1.3, 10  # seconds per type, seconds the scan beam takes to cross, number of types
+STEP, WIPE, N = 9.0, 1.3, 10  # seconds per type, seconds the scan beam takes to cross, number of types
 LOOP = STEP * N
 FALLS_AT = 5  # types up to this number belong to the first age; the next power breaks in during it
 BEG = f'begin="-{WIPE}s"'  # start just after a wipe, so the page opens on a finished picture
@@ -420,6 +421,13 @@ def s_omega():
     )
 
 
+def summary(text, colour):
+    """What this kind of civilization is, in the top right corner beside a thin rule."""
+    lines = textwrap.wrap(text, 36)
+    rule = f'<path d="M548,240V{240 + 20 * len(lines)}" stroke="{colour}" stroke-width="1.6" opacity=".8"/>'
+    return rule + "".join(t(560, 254 + 20 * k, line, 13.5, "#C9DCE8") for k, line in enumerate(lines))
+
+
 def scenes(types, powers):
     """All ten pictures, each inside its own clip window, plus whichever power holds it."""
     out = []
@@ -433,13 +441,13 @@ def scenes(types, powers):
         w = "TYPE " + num
         out.append(
             f'<g clip-path="url(#w{i})">{body}'
-            f'<g paint-order="stroke" stroke="{BG}" stroke-width="5" stroke-linejoin="round">{t(46, 300, w, 34, WHITE, DISP, ls=2)}{t(48, 328, name, 15, acc)}{t(48, 350, line_, 13, "#8FB3CB")}</g>{alien(48, 244, w, 3.6)}{powers.break_in() if i == 4 else ""}</g>'
+            f'<g paint-order="stroke" stroke="{BG}" stroke-width="5" stroke-linejoin="round">{t(46, 300, w, 34, WHITE, DISP, ls=2)}{t(48, 328, name, 15, acc)}{t(48, 350, line_, 13, "#8FB3CB")}</g>{alien(48, 244, w, 3.6)}{summary(types[i]["summary"], acc)}{powers.break_in() if i == 4 else ""}</g>'
         )
     return "".join(out)
 
 
-def whispers(types):
-    """One line per type from the voice behind the scan. It changes as the beam passes the middle."""
+def chronicle(types):
+    """The tale of the two ages: two lines per type, under the picture. They change as the beam passes the middle."""
     out = []
     for i, kind in enumerate(types):
         a, b, f = i * STEP + WIPE / 2, (i + 1) * STEP + WIPE / 2, 0.25
@@ -447,24 +455,10 @@ def whispers(types):
             times, vals = [0, a, a + f, b - f, b, LOOP], [0, 0, 1, 1, 0, 0]
         else:
             times, vals = [0, WIPE / 2 - f, WIPE / 2, a, a + f, LOOP], [1, 1, 0, 0, 1, 1]
-        line = f'\u201c{kind["whisper"]}\u201d'
-        out.append(
-            f'<g opacity="{int(i == 0)}">{anim("opacity", times, vals)}{t(W / 2, 912, line, min(17, 800 / len(line) / 0.602), GOLD, anchor="middle")}</g>'
-        )
+        size = min(17.5, 800 / max(map(len, kind["chronicle"])) / 0.602)
+        lines = "".join(t(W / 2, 896 + 26 * k, line, f"{size:.1f}", GOLD, anchor="middle") for k, line in enumerate(kind["chronicle"]))
+        out.append(f'<g opacity="{int(i == 0)}">{anim("opacity", times, vals)}{lines}</g>')
     return "".join(out)
-
-
-def readouts(d):
-    """Live numbers in the top right corner: a list of (label, value)."""
-    out = []
-    for i, (k, v) in enumerate(d):
-        y = 250 + i * 24
-        out.append(
-            f'<path d="M{W-122},{y-4}H{W-102}" stroke="{ICE}" stroke-width="1" opacity=".45"/>'
-            + t(W - 134, y, k, 12.5, "#8FB3CB", anchor="end")
-            + t(W - 48, y, v, 17, WHITE, anchor="end", extra='font-weight="500"')
-        )
-    return f'<g paint-order="stroke" stroke="{BG}" stroke-width="4" stroke-linejoin="round">{"".join(out)}</g>'
 
 
 def ladder(types):
@@ -529,6 +523,6 @@ def scan_defs() -> str:
 <clipPath id="survey"><rect x="{X0}" y="{Y0}" width="{SW}" height="{SH}"/></clipPath><image id="gal" href="{uri("galaxy.webp", "image/webp")}" x="-{RAD}" y="-{RAD}" width="{RAD*2}" height="{RAD*2}"/>"""
 
 
-def scan(types: list[dict], numbers: list[tuple[str, object]], powers) -> str:
+def scan(types: list[dict], powers) -> str:
     """The whole opening picture. `powers` is the cosmos_powers module, which adds the two ages and their frames."""
-    return scenes(types, powers) + beam() + powers.frames() + readouts(numbers) + whispers(types) + ladder(types)
+    return scenes(types, powers) + beam() + powers.frames() + chronicle(types) + ladder(types)

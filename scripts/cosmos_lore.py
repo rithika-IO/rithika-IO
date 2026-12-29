@@ -71,7 +71,7 @@ def dials():
 
 
 def scroll():
-    x0, x1, y0, y1 = 112, 788, 538, 648
+    x0, x1, y0, y1 = 112, 788, 552, 662
     roll = "".join(
         f'<rect x="{x-9}" y="{y0-9}" width="18" height="{y1-y0+18}" rx="8" fill="#5A4630" stroke="{BRASS}" stroke-width="1.4"/><path d="M{x-3},{y0-4}V{y1+4}" stroke="#8A6D48" stroke-width="2"/><circle cx="{x}" cy="{y0-13}" r="5" fill="{BRASS}"/><circle cx="{x}" cy="{y1+13}" r="5" fill="{BRASS}"/>'
         for x in (x0, x1)
@@ -91,7 +91,7 @@ def seal():
         + "Z"
     )
     rays = "".join("M{:.1f},{:.1f}L{:.1f},{:.1f}".format(*pol(4, a), *pol(13, a)) for a in range(0, 360, 45))
-    return f'<g transform="translate(738,670)"><path d="{blob}" fill="#9C2A26" stroke="#5E1512" stroke-width="1.4"/><circle r="17" fill="#B5352E" stroke="#6E1A16"/><path d="{rays}" stroke="#F0B49A" stroke-width="1.8"/><circle r="9" fill="none" stroke="#F0B49A" stroke-width="1.6"/></g>'
+    return f'<g transform="translate(738,684)"><path d="{blob}" fill="#9C2A26" stroke="#5E1512" stroke-width="1.4"/><circle r="17" fill="#B5352E" stroke="#6E1A16"/><path d="{rays}" stroke="#F0B49A" stroke-width="1.8"/><circle r="9" fill="none" stroke="#F0B49A" stroke-width="1.6"/></g>'
 
 
 def glazing():

@@ -7,10 +7,10 @@ draws the sections below it and puts the page together. All wording that is
 likely to change is in profile_content.json, in the "cosmos" block.
 
 Sections, top to bottom:
-    scan        ten civilization types, changing every six seconds, and the two powers
+    scan        ten civilization types, changing every nine seconds, and the two powers
                 that hold them (cosmos_powers.py)
     vitals      contributions this year, current streak, longest streak
-    origin      star map: four interests, and the name in binary
+    origin      four chapel windows for the four interests, above the oath scroll
     spectrum    languages as bands of starlight
     energy      the last 60 days as flares on a star
     signals     recent activity, then rotating messages
@@ -34,6 +34,7 @@ import re
 import cosmos_lore
 import cosmos_powers
 from codex import shorten
+from cosmos_powers import BRASS, lancet
 from cosmos_scan import ASSETS, BG, DISP, GOLD, ICE, SCAN_H, W, WHITE, alien, alien_w, esc, fonts, header, scan, scan_defs, stars, t
 
 SOFT = "#9DBDD2"
@@ -110,64 +111,77 @@ def vitals(year_total, streaks):
     return heading, "".join(out), 370
 
 
-def origin(full_name, role_line, focus):
-    """A star map: gold rays for the four interests, blue rays that spell the name in binary."""
-    name = "".join(ch for ch in full_name.upper() if ch.isascii() and ch.isalpha())
-    cx, cy, N = 450, 330, len(name) + len(focus)
-    ang = [k * 360 / N + 4 for k in range(N)]
-    longs = {}
-    for a, f in zip((205, 335, 155, 25), focus):
-        longs[min((k for k in range(N) if k not in longs), key=lambda k: abs(ang[k] - a))] = f
-    heading = head("Whence I came", "Mark well whence this signal riseth, and of what stuff it is wrought")
-    out, li = [], 0
-
-    def bits(s, a, r0):
-        """ASCII letters as tick marks across a ray: tall is 1, short is 0."""
-        d1 = ""
-        for j, b in enumerate("".join(f"{ord(ch):08b}" for ch in s)):
-            p = pol(cx, cy, r0 + j * 8, a)
-            h = 5.5 if b == "1" else 2
-            q1, q2 = pol(*p, h, a + 90), pol(*p, h, a - 90)
-            d1 += f"M{q1[0]:.1f},{q1[1]:.1f}L{q2[0]:.1f},{q2[1]:.1f}"
-        return d1
-
-    for k in range(N):
-        a = ang[k]
-        if k in longs:
-            f = longs[k]
-            init = "".join(w[0] for w in re.split(r"[ -]", f) if w[:1].isalpha())[:2]
-            p, q = pol(cx, cy, 24, a), pol(cx, cy, 262, a)
-            right = q[0] > cx
-            # numbered end point, then the label on a short level line
-            up = q[1] < cy
-            ly = q[1] + (-16 if up else 26)
-            out.append(
-                f'<path d="M{p[0]:.1f},{p[1]:.1f}L{q[0]:.1f},{q[1]:.1f}" stroke="{GOLD}" stroke-width="1.6"/><path d="{bits(init, a, 120)}" stroke="{GOLD}" stroke-width="1.5"/><circle cx="{q[0]:.1f}" cy="{q[1]:.1f}" r="5" fill="{GOLD}"/><circle r="3" fill="{WHITE}"><animateMotion path="M{q[0]:.1f},{q[1]:.1f}L{p[0]:.1f},{p[1]:.1f}" dur="4s" begin="{-li*.7:.1f}s" repeatCount="indefinite"/></circle>'
-            )
-            out.append(t(X1 if right else X0, ly, f, 15, WHITE, anchor="end" if right else "start"))
-        else:
-            r1 = (178, 152, 190, 164)[li % 4]
-            p, q = pol(cx, cy, 24, a), pol(cx, cy, r1, a)
-            out.append(
-                f'<path d="M{p[0]:.1f},{p[1]:.1f}L{q[0]:.1f},{q[1]:.1f}" stroke="{ICE}" stroke-width="1" opacity=".55"/><path d="{bits(name[li], a, r1-66)}" stroke="{ICE}" stroke-width="1.3"/>'
-            )
-            li += 1
-    out.append(
-        f'<circle cx="{cx}" cy="{cy}" r="60" fill="url(#mg0)"/><circle cx="{cx}" cy="{cy}" r="10" fill="{WHITE}"/><circle cx="{cx}" cy="{cy}" r="20" fill="none" stroke="{GOLD}" stroke-width="1.2"/>'
-    )
-    out.append(
-        t(cx, 574, full_name, 21, WHITE, DISP, "middle")
-        + t(cx, 602, role_line, 14, GOLD, anchor="middle")
-        + t(
-            cx,
-            626,
-            f"{number_word(len(name))} blue rays do spell my name in binary: the tall mark is 1, the short is 0.",
-            12.5,
-            SOFT,
-            anchor="middle",
+def emblem(k, c):
+    """The four craft signs, about 84 units across: a cog with stores, storeys, a shield, a net of thoughts."""
+    if k == 0:
+        teeth = "".join(f'<rect x="-5" y="-41" width="10" height="11" transform="rotate({a})" fill="{c}"/>' for a in range(0, 360, 36))
+        stores = "".join(
+            f'<path d="M-15,{y}v7c0,7 30,7 30,0v-7" fill="{BG}" stroke="{c}" stroke-width="2.4"/><ellipse cy="{y}" rx="15" ry="5" fill="{BG}" stroke="{c}" stroke-width="2.4"/>'
+            for y in (8, -2, -12)
         )
+        return f'{teeth}<circle r="32" fill="{BG}" stroke="{c}" stroke-width="4"/>{stores}'
+    if k == 1:
+        return "".join(
+            f'<path d="M0,{y-15}L36,{y}L0,{y+15}L-36,{y}Z" fill="{c}" fill-opacity="{o}" stroke="{c}" stroke-width="2.6" stroke-linejoin="round"/>'
+            for y, o in ((18, 0.12), (0, 0.3), (-18, 0.75))
+        )
+    if k == 2:
+        return (
+            f'<path d="M0,-40L32,-28V2C32,22 16,34 0,42C-16,34 -32,22 -32,2V-28Z" fill="{c}" fill-opacity=".16" stroke="{c}" stroke-width="3.4"/>'
+            f'<path d="M-15,0L-4,12L17,-13" fill="none" stroke="{c}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    layers = [(-32, y) for y in (-20, 6, 30)], [(0, y) for y in (-33, -10, 13, 36)], [(32, y) for y in (-8, 18)]
+    links = "".join(f"M{x},{y}L{p},{q}" for a, b in zip(layers, layers[1:]) for x, y in a for p, q in b)
+    nodes = "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="{BG}" stroke="{c}" stroke-width="2.6"/>' for layer in layers for x, y in layer)
+    return f'<path d="{links}" stroke="{c}" stroke-width="1" opacity=".55"/>{nodes}'
+
+
+def origin(full_name, role_line, focus, oath):
+    """Four stained-glass windows, one for each interest, above the scroll with the name."""
+    heading, out = head("Whence I came", "Mark well whence this signal riseth, and of what stuff it is wrought"), []
+    r = random.Random(4)
+    w, foot, tall = 172, 442, 300
+    top, hub = foot - tall, foot - tall + 165
+    step = (X1 - X0 - w) / 3
+    for k, (craft, c) in enumerate(zip(focus[:4], ("#FFB04A", "#5FB4FF", "#6FE0A0", "#D08BFF"))):
+        x, cx = X0 + k * step, X0 + k * step + w / 2
+
+        def arch(m):
+            return (
+                f"M{x+m:.1f},{foot-m}V{top+95}C{x+m:.1f},{top+48} {cx-26:.1f},{top+18} {cx:.1f},{top+m}"
+                f"C{cx+26:.1f},{top+18} {x+w-m:.1f},{top+48} {x+w-m:.1f},{top+95}V{foot-m}Z"
+            )
+
+        defs.append(
+            f'<clipPath id="wn{k}"><path d="{arch(8)}"/></clipPath><radialGradient id="wl{k}" gradientUnits="userSpaceOnUse" cx="{cx:.1f}" cy="{hub}" r="190">'
+            f'<stop offset="0" stop-color="{c}" stop-opacity=".55"/><stop offset="1" stop-color="{c}" stop-opacity=".08"/></radialGradient>'
+        )
+        shards = ""
+        for a in range(0, 360, 20):
+            corners = pol(cx, hub, 58, a), pol(cx, hub, 58, a + 20), pol(cx, hub, 230, a + 20), pol(cx, hub, 230, a)
+            shards += f'<path d="M{"L".join(f"{p:.0f},{q:.0f}" for p, q in corners)}Z" fill="{c}" fill-opacity="{r.uniform(.03, .34):.2f}" stroke="{BG}" stroke-width="2.6"/>'
+        out.append(
+            f'<g clip-path="url(#wn{k})"><rect x="{x:.1f}" y="{top}" width="{w}" height="{tall}" fill="#0A0D18"/><rect x="{x:.1f}" y="{top}" width="{w}" height="{tall}" fill="url(#wl{k})"><animate attributeName="opacity" values="1;.6;1" dur="{5+k}s" repeatCount="indefinite"/></rect>'
+            f'{shards}<g fill="none" stroke="{BG}" stroke-width="2.6"><circle cx="{cx:.1f}" cy="{hub}" r="96"/><circle cx="{cx:.1f}" cy="{hub}" r="134"/></g></g>'
+            f'<circle cx="{cx:.1f}" cy="{hub}" r="57" fill="{BG}" stroke="{BRASS}" stroke-width="2.4"/><g transform="translate({cx:.1f},{hub})">{emblem(k, c)}</g>'
+            f'<path d="{arch(0)}" fill="none" stroke="{BRASS}" stroke-width="4"/><path d="{arch(8)}" fill="none" stroke="{BRASS}" stroke-width="1.2"/><circle cx="{cx:.1f}" cy="{top-7}" r="5" fill="{GOLD}"/>'
+        )
+        words = craft.split(" ")  # two lines, split where they are most even
+        cut = min(range(1, len(words)), key=lambda n: max(len(" ".join(words[:n])), len(" ".join(words[n:])))) if len(words) > 1 else 1
+        for n, line in enumerate((" ".join(words[:cut]), " ".join(words[cut:]))):
+            out.append(t(cx, foot + 34 + 20 * n, line, 15, WHITE, anchor="middle", extra='font-weight="500"'))
+        if k < 3:  # a buttress between two windows
+            b = x + (w + step) / 2
+            lights = "".join(lancet(b - 2.5, top + h, 5, 18) for h in (130, 190, 250))
+            out.append(
+                f'<path d="M{b-7:.1f},{foot}V{top+70}L{b:.1f},{top+22}L{b+7:.1f},{top+70}V{foot}Z" fill="#1E1922" stroke="{BRASS}" stroke-width="1.4"/><path d="{lights}" fill="#FFB85A"/>'
+            )
+    out.append(
+        t(450, 588, full_name, 21, WHITE, DISP, "middle")
+        + t(450, 616, role_line, 14, GOLD, anchor="middle")
+        + t(450, 640, oath, 12.5, SOFT, anchor="middle")
     )
-    return heading, "".join(out), 670
+    return heading, "".join(out), 706
 
 
 STOPS = [
@@ -615,21 +629,14 @@ def build(
     defs.clear()
     defs.append(f'<clipPath id="pagew"><rect width="{W}" height="2000"/></clipPath>')
     year_total = sum(year)
-    numbers = [
-        ("contributions", f"{year_total:,}"),
-        ("commits sworn", f'{stats["commits"]:,}'),
-        ("pull requests", f'{stats["prs"]:,}'),
-        ("stars bestowed", f'{stats["stars"]:,}'),
-        ("days unbroken", streaks["current"]["length"]),
-    ]
     cosmos_powers.configure(cosmos["ages"])
-    opening = scan(cosmos["types"], numbers, cosmos_powers)
+    opening = scan(cosmos["types"], cosmos_powers)
 
     lore, words = cosmos["lore"], {"languages": number_word(len(stats["languages"]))}
     parts, y, fall_y = [], SCAN_H + 40, 0
     for key, (heading, body, height) in {
         "signs": vitals(year_total, streaks),
-        "origin": origin(name, cosmos["role_line"], cosmos["focus"]),
+        "origin": origin(name, cosmos["role_line"], cosmos["focus"], cosmos["oath"]),
         "light": spectrum(stats["languages"]),
         "fires": energy(year[-60:], today),
         "tidings": signals(events, cosmos["signals"]),
