@@ -32,6 +32,8 @@ It uses the artworks and fonts below. All of the artworks are in the public doma
 | Background art | *Design for a Flying Machine*, Paris Manuscript B | Leonardo da Vinci | c. 1488 | [Wikimedia Commons: Paris Manuscript B](https://commons.wikimedia.org/wiki/Category:Paris_Manuscript_B) | Public domain |
 | Background art | Vertical drill, Paris Manuscript B | Leonardo da Vinci | c. 1487–1490 | [Wikimedia Commons: Paris Manuscript B](https://commons.wikimedia.org/wiki/Category:Paris_Manuscript_B) | Public domain |
 
+The Workshop uses the same Simple Icons and Devicon logos. Skills without a logo there use outline icons from [Lucide](https://lucide.dev) (ISC, `assets/codex/ISC-Lucide.txt`).
+
 Prepared versions of these images (cropped, recoloured or turned into line masks) are in `assets/codex/`.
 
 ## Fonts

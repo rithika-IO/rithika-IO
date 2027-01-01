@@ -533,7 +533,8 @@ def workshop(y: float, categories: list[dict]) -> tuple[str, int]:
             out.append(f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="16" fill="{PARCH}" stroke="{INK}" stroke-width="1.1"/>'
                        f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="12.5" fill="none" stroke="{SEPIA}" stroke-width="0.5"/>')
             if item.get("icon"):
-                out.append(f'<path d="{item["icon"]}" fill="{INK}" transform="translate({cx + 10},{line_y + 9}) scale({14 / item.get("icon_box", 24):.4f})"/>')
+                paint = f'fill="none" stroke="{INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' if item.get("icon_line") else f'fill="{INK}"'
+                out.append(f'<path d="{item["icon"]}" {paint} transform="translate({cx + 10},{line_y + 9}) scale({14 / item.get("icon_box", 24):.4f})"/>')
             else:
                 out.append(f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="3" fill="{INK}"/>')
             out.append(t(cx + 40, line_y + 21, item["label"], 13, INK))
