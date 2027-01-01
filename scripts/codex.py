@@ -215,10 +215,10 @@ def doric_column(x, y, w, h) -> str:
             f'<rect x="{x - 2}" y="{y + h - 8}" width="{w + 4}" height="4" fill="{INK}"/><rect x="{x - 5}" y="{y + h - 4}" width="{w + 10}" height="4" fill="{INK}"/>')
 
 
-def offerings(y: float, stats: dict, streaks: dict, grade: str) -> tuple[str, int]:
+def offerings(y: float, stats: dict, streaks: dict, grade: str, year_total: int) -> tuple[str, int]:
     tiles = [("Commits", f'{stats["commits"]:,}'), ("Stars", f'{stats["stars"]:,}'), ("Pull requests", f'{stats["prs"]:,}'),
              ("Streak", f'{streaks["current"]["length"]} / {streaks["longest"]["length"]}'), ("Mastery", grade),
-             ("Works", f'{streaks["total"]:,}')]
+             ("Works", f"{year_total:,}")]
     gap = 12
     tw = (W - 2 * MARGIN - gap * 5) / 6
     out = []
@@ -361,12 +361,16 @@ def astrolabe(cx, cy, r, frac, value, name, lo, hi) -> str:
     return "".join(out)
 
 
+def plural_days(n: int) -> str:
+    return f"{n} day" if n == 1 else f"{n} days"
+
+
 def astrolabes(y: float, streaks: dict, percentile: float, year_total: int) -> tuple[str, int]:
     h = 262
     top = max(1000, math.ceil(year_total / 500) * 500)
     longest = max(streaks["longest"]["length"], 1)
     dials = [(year_total / top, f"{year_total:,}", "works this year", "0", f"{top / 1000:g}k"),
-             (streaks["current"]["length"] / longest, f'{streaks["current"]["length"]} days', "unbroken days", "0", f"{longest}"),
+             (streaks["current"]["length"] / longest, plural_days(streaks["current"]["length"]), "unbroken days", "0", f"{longest}"),
              ((100 - percentile) / 100, f"{100 - percentile:.0f}%", "standing among peers", "0", "100")]
     out = [frame(MARGIN, y, W - 2 * MARGIN, h, "The Astrolabes")]
     for i, d in enumerate(dials):
@@ -633,7 +637,7 @@ def build(content: dict, stats: dict, streaks: dict, grade: str, percentile: flo
         y += height + GAP
 
     add(motto(y, codex["motto"]))
-    add(offerings(y, stats, streaks, grade))
+    add(offerings(y, stats, streaks, grade, year_total))
     add(atlas(y, content))
     add(astrolabes(y, streaks, percentile, year_total))
     row_h = 520
@@ -648,7 +652,7 @@ def build(content: dict, stats: dict, streaks: dict, grade: str, percentile: flo
     sections.append(caps(W / 2, y + 10, f"Copied by the scribe on {synced} · renewed every twelve hours", 8.5, SEPIA, "middle"))
     height = round(y + 40)
     summary = (f'{content["profile"]["full_name"]}: the Engineer\'s Codex. {stats["commits"]} commits, {stats["stars"]} stars, '
-               f'{stats["prs"]} pull requests, {streaks["total"]} contributions, current streak {streaks["current"]["length"]} days, '
+               f'{stats["prs"]} pull requests, {year_total} contributions this year, current streak {plural_days(streaks["current"]["length"])}, '
                f'grade {grade}. Languages: ' + ", ".join(f'{lang["name"]} {lang["percent"]:.0f}%' for lang in stats["languages"][:3]) + ". "
                + "Tools: " + "; ".join(f'{c["category"]}: {", ".join(i["label"] for i in c["items"])}' for c in content["tech_stack"]) + ".")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}" role="img" aria-label="{esc(summary)}">\n'
