@@ -508,7 +508,7 @@ def garage(x, y, w, categories: list[dict]) -> tuple[str, int]:
             colour = readable(item.get("colour") or FG)
             parts.append(f'<rect x="{cx:.1f}" y="{line_y}" width="{cw:.1f}" height="{chip_h}" rx="15" fill="{INK}" stroke="{LINE}"/>')
             if item.get("icon"):
-                parts.append(f'<path d="{item["icon"]}" fill="{colour}" transform="translate({cx + 12:.1f},{line_y + 8}) scale({14 / 24:.4f})"/>')
+                parts.append(f'<path d="{item["icon"]}" fill="{colour}" transform="translate({cx + 12:.1f},{line_y + 8}) scale({14 / item.get("icon_box", 24):.4f})"/>')
                 parts.append(text(cx + 32, line_y + 19.5, item["label"], 12, FG, 500))
             else:
                 parts.append(f'<circle cx="{cx + 14:.1f}" cy="{line_y + 15}" r="3" fill="{colour}"/>' + text(cx + 22, line_y + 19.5, item["label"], 12, FG, 500))

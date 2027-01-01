@@ -35,8 +35,10 @@ MARGIN = 60
 GAP = 24
 HALF = (W - 2 * MARGIN - GAP) / 2                            # two folios side by side
 
-PARCH, PARCH_DARK = "#E9DFC7", "#DFD2B4"
-INK, SEPIA, GOLD, CHALK = "#3B2F23", "#7A5230", "#C9A227", "#A3412E"
+# Black page, bone ink, blood red accents. hands.jpg and krater.png are toned to these colours, and the
+# nestor and icarus masks are drawn for a dark page, so a light palette needs those four pictures redone.
+PARCH, PARCH_DARK = "#120A0A", "#0A0505"                     # page, panel
+INK, SEPIA, GOLD, CHALK = "#EFE2CF", "#B08A7C", "#CDA23A", "#EC2A37"   # main ink, second ink, gold, accent
 
 SERIF = "Cinzel, 'Trajan Pro', Georgia, serif"
 BODY = "Georgia, 'Times New Roman', serif"
@@ -440,7 +442,9 @@ def flight(y: float, days: list[int], start: dt.date, codex: dict) -> tuple[str,
                      f'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="40s" repeatCount="indefinite"/></g></g>')
         peak_day = start + dt.timedelta(days=peak_i)
         left = sx < W / 2
-        parts.append(caps(sx + (36 if left else -36), sy + 4, f"zenith · {peak_day:%d %b} · {peak} works", 9, CHALK, "start" if left else "end"))
+        # the page-coloured outline keeps the label readable where it crosses the Icarus picture
+        parts.append(f'<g stroke="{PARCH}" stroke-width="14" stroke-linejoin="round" paint-order="stroke">'
+                     + caps(sx + (36 if left else -36), sy + 4, f"zenith · {peak_day:%d %b} · {peak} works", 9, CHALK, "start" if left else "end") + "</g>")
     return "".join(parts), h
 
 
@@ -525,7 +529,7 @@ def workshop(y: float, categories: list[dict]) -> tuple[str, int]:
             out.append(f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="16" fill="{PARCH}" stroke="{INK}" stroke-width="1.1"/>'
                        f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="12.5" fill="none" stroke="{SEPIA}" stroke-width="0.5"/>')
             if item.get("icon"):
-                out.append(f'<path d="{item["icon"]}" fill="{INK}" transform="translate({cx + 10},{line_y + 9}) scale({14 / 24:.4f})"/>')
+                out.append(f'<path d="{item["icon"]}" fill="{INK}" transform="translate({cx + 10},{line_y + 9}) scale({14 / item.get("icon_box", 24):.4f})"/>')
             else:
                 out.append(f'<circle cx="{cx + 17}" cy="{line_y + 16}" r="3" fill="{INK}"/>')
             out.append(t(cx + 40, line_y + 21, item["label"], 13, INK))
@@ -600,9 +604,9 @@ def defs(hands_h: int) -> str:
       @font-face {{ font-family: Cardo; src: url({data_uri("cardo-greek-ext.woff2", "font/woff2")}) format("woff2"); unicode-range: U+1F00-1FFF; }}</style>
     <filter id="paper" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
-      <feColorMatrix type="matrix" values="0 0 0 0 0.48  0 0 0 0 0.36  0 0 0 0 0.2  0 0 0 0.07 0"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.69  0 0 0 0 0.54  0 0 0 0 0.49  0 0 0 0.05 0"/>
     </filter>
-    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stop-color="{SEPIA}" stop-opacity="0"/><stop offset="1" stop-color="{SEPIA}" stop-opacity="0.22"/></radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></radialGradient>
     <linearGradient id="fadeY" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="0.08" stop-color="#fff"/><stop offset="0.85" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
     <mask id="handsfade"><rect width="{W}" height="{hands_h}" fill="url(#fadeY)"/></mask>
     {masks}
